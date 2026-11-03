@@ -10,7 +10,7 @@
 // never computes a ceiling, a cycle or a utilisation itself.
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 import { IconButton } from '@/components/actions/IconButton';
 import { PrimaryButton } from '@/components/actions/PrimaryButton';
@@ -19,6 +19,7 @@ import { TextLink } from '@/components/actions/TextLink';
 import { FormBanner } from '@/components/forms/FormBanner';
 import { ArrowLeftIcon, ArrowRightIcon } from '@/components/icons';
 import { AppScreen } from '@/components/layout/AppScreen';
+import { ScreenSkeleton } from '@/components/motion/Skeleton';
 import { ScreenHeader } from '@/components/layout/ScreenHeader';
 import { SectionLabel } from '@/components/layout/SectionLabel';
 import { Surface } from '@/components/surfaces/Surface';
@@ -79,9 +80,7 @@ export function CreditHealthScreen() {
             <SecondaryButton label="Try again" onPress={health.refetch} />
           </>
         ) : (
-          <View style={[styles.centered, { paddingVertical: theme.spacing.xxxl }]}>
-            <ActivityIndicator color={theme.colors.primary} />
-          </View>
+          <ScreenSkeleton />
         )}
       </AppScreen>
     );
@@ -164,8 +163,5 @@ export function CreditHealthScreen() {
 const styles = StyleSheet.create({
   back: {
     alignSelf: 'flex-start',
-  },
-  centered: {
-    alignItems: 'center',
   },
 });

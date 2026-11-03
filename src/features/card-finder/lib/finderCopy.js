@@ -40,6 +40,16 @@ export function joiningText(pick) {
   return pick.joiningFee ? `Joining fee ${formatRupeesWhole(pick.joiningFee)}, not counted above.` : null;
 }
 
+/** A waiver that depends on a bank account the app does not ask about. The fee above is unchanged. */
+const RELATIONSHIP_FEE_NOTES = {
+  'Axis Bank Magnus Credit Card for Burgundy':
+    'A Burgundy salary account opened on or after 1 July 2026, with a net salary credit of ₹2 lakh or more, can make this card free. The fee above does not know whether that applies.',
+};
+
+export function relationshipFeeText(pick) {
+  return RELATIONSHIP_FEE_NOTES[pick.cardName] ?? null;
+}
+
 /** The spend categories the card would carry. */
 export function earnsOnText(pick) {
   if (!pick.topBuckets?.length) return null;

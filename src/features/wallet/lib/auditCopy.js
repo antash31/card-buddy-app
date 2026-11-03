@@ -132,6 +132,16 @@ const BANDS = {
   '3L+': [300000, null],
 };
 
+/** A fee the maths still charges because the terms waive it only for an account we do not ask about. */
+const FEE_NOTES = {
+  'Axis Bank Magnus Credit Card for Burgundy':
+    'A Burgundy salary account opened on or after 1 July 2026, with a net salary credit of ₹2 lakh or more, can make the joining and annual fee nil. Until that is known, the fee stays ₹30,000 plus GST.',
+};
+
+export function feeNote(cardName) {
+  return FEE_NOTES[cardName] ?? null;
+}
+
 /** Live feedback while moving sliders: how the running total compares with the sign-up band. */
 export function bandHint(band, total) {
   const range = BANDS[band];

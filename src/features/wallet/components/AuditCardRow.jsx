@@ -13,7 +13,7 @@ import { formatRupeesWhole } from '@/lib/money';
 import { useTheme } from '@/providers/ThemeProvider';
 import { stagger } from '@/theme/motion';
 
-import { pillVerdict, reasonText } from '../lib/auditCopy';
+import { feeNote, pillVerdict, reasonText } from '../lib/auditCopy';
 import { FeeWaiverBar } from './FeeWaiverBar';
 import { NeedsInfoPrompt } from './NeedsInfoPrompt';
 import { VerdictPill } from './VerdictPill';
@@ -61,6 +61,10 @@ export function AuditCardRow({ card, index, answering, onAnswer }) {
               tone={card.feeWaived ? theme.colors.success : undefined}
             />
           </View>
+        ) : null}
+
+        {scored && !card.feeWaived && feeNote(card.cardName) ? (
+          <Text style={[theme.textStyles.caption, { color: theme.colors.textMuted }]}>{feeNote(card.cardName)}</Text>
         ) : null}
 
         {scored && card.waiver ? <FeeWaiverBar waiver={card.waiver} waived={card.feeWaived} /> : null}

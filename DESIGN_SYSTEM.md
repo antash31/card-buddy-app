@@ -61,7 +61,7 @@ component (the one exception is decorative illustration, e.g. the lime scribble 
 | Icon tiles (Sketch, Spotify) | the tinted rounded-square tile in `TextField`, `ProfileScreen` rows |
 | "Refund" pill, "Week" selector | `Chip` |
 | iOS-style toggle with blue knob | `Switch` with `theme.colors.primary` track |
-| Orange-to-blue arc chart | proportional bars in the SwipeMax ranking |
+| Orange-to-blue arc chart | proportional bars in the SwipeMax ranking (parked on `archive/swipemax`) |
 
 ---
 
@@ -271,7 +271,7 @@ a feature.
 | `TextLink` | `label, onPress, tone, align, underline` | Blue semibold; pass `underline` mid-sentence |
 | `IconButton` | `icon, onPress, accessibilityLabel, variant ('glass'\|'solid'\|'plain'), size, iconSize, disabled, haptic` | 44pt round. `glass` = lens, `solid` = lit accent |
 | `Chip` | `label, selected, onPress, icon, showCheck, disabled, accessibilityRole` | Selectable pill; selected = accent fill + glow, unselected = soft white |
-| `ToolRow` | `icon, title, subtitle, locked, onPress` | Icon tile + title + one status line + chevron/lock. Group rows in one `Surface padded={false}` with a `Rule` inset by `TOOL_ROW_TILE + spacing` |
+| `ToolRow` | `icon, title, subtitle, locked, badge, onPress` | Icon tile + title + one status line + chevron/lock. Group rows in one `Surface padded={false}` with a `Rule` inset by `TOOL_ROW_TILE + spacing`. `badge` ("Next") is an accent pill before the chevron for the row the Card Nest guide points at |
 
 ### Forms — `forms/`
 | Component | Notes |
@@ -291,13 +291,20 @@ a feature.
 | `SectionLabel` | `label, count, action, onAction, actionIcon` — muted caps label, blue count, blue action |
 | `BootSplash`, `Screen` | Launch hold; legacy wrapper for starter screens |
 
+### Motion — `motion/`, `hooks/useCountUp`
+| Piece | Notes |
+| ----- | ----- |
+| `PressableScale`, `Reveal` | Press-down spring; short entrance slide + fade |
+| `Skeleton`, `ScreenSkeleton`, `WalletSkeleton` | Placeholders in the shape of what is loading (a breathing ink wash, all blocks in step). Used instead of a spinner for every screen-level load; reduced motion holds them still |
+| `useCountUp(value)` | Rolls a headline figure to its value (650 ms, ease-out) and from the old value to a new one after an edit. Only for the one `figure` per screen, never a figure a slider drives. Off under reduced motion and in tests |
+
 ### Navigation — `navigation/TabBar`
 A floating **glass capsule** (`Glass variant="thick"`, 66pt, radius = half height) inset by the gutter
 and hovering above the home indicator. One shared **lens** (a `primarySubtle` pill) springs
 (`springs.liquid`) behind the active tab; it is positioned from a single `onLayout` measurement so it
 cannot desync from real item widths. Labels are always visible. Selection is carried by the lens, the
 accent colour **and** a heavier label — never colour alone. Non-tab routes keep their parent lit:
-Ask → SwipeMax, Tracking / Review → Profile, Card details → Nest.
+Tracking / Review → Profile, Card details and the Card Nest tools → Nest.
 
 ### Brand — `brand/`
 `BrandMark` (lit blue card in front of a glass plate + wordmark), `CardArt`, `CardStack` (the welcome
@@ -306,6 +313,7 @@ hero: three cards, the front one draggable with rubber-banding and velocity hand
 ### Feature compounds
 | Component | Where | Pattern |
 | --------- | ----- | ------- |
+| `NextStepCard` | card-nest | The Card Nest guide: a `glass` card with a four-part set-up track (springs as steps finish), the next step's icon, title and one line, the screen's one `PrimaryButton`, and "Not now" (this session only). Order and copy in `card-nest/lib/guide.js`: cards → audit → limits → points; then "Your wallet is set up" pointing at categorisation |
 | `WalletStack` | card-nest | Selected card in front, two peeking above; cards **spring** to new slots on selection. Tap front → details, tap peeking → bring forward |
 | `NestCardRow` | card-nest | Raised card: art thumb + identity + "Transactions & details" pill + `Remove`; two-step inline remove. Selected row is `tinted` |
 | `CatalogResult` / `BankFilter` | card-nest | Results grouped in one raised card with inset rules; bank filter is a strip of `Chip`s |
@@ -317,8 +325,6 @@ hero: three cards, the front one draggable with rubber-banding and velocity hand
 | `PointsSummaryCard`, `PointsCardRow`, `RouteList`, `BalanceForm` | points-bank | Headline on a tinted `Glass` card, "up to" before the figure. Each card shows its balance, then an inset block with two valued lines ("At most" through the best route, "Taken as cash" through the default). Limits (coverage, monthly cap, minimum, expiry) are listed per route, never hidden. A stale balance (60+ days) is flagged in the warning colour |
 | `CostCard`, `LabSection`, `LabItem`, `TermNote`, `LabCardRow` | card-lab | Third-grade English only. Price first: one big figure ("Rs.2,950 a year") and plain lines under it. Each section is one raised card with ruled items; the first line of an item is strong, the rest muted. A hard word is explained once per page in an inset `TermNote` under the first item that uses it. Empty sections are never drawn; one muted line names them |
 | `BucketCard`, `CardMapRow` | wallet | Categorisation: one raised card per spend bucket with its cards as ruled rows (main card tagged), or one card per held card |
-| `ChatTurn`, `Composer`, `PromptStarters` | chat | Blue user bubble (sharp bottom-right) / white assistant bubble behind a lit sparkle badge (sharp top-left) / floating glass composer with solid send lens |
-
 ---
 
 ## 5. Screen recipes
@@ -332,6 +338,7 @@ hero: three cards, the front one draggable with rubber-banding and velocity hand
   `Surface padded={false}` for the ranking with proportional bars.
 - **Empty state** — raised `Surface`: a tilted `CardArt` sample, a `heading`, one muted paragraph,
   one `PrimaryButton`.
+- **Loading** — `ScreenSkeleton` (headline + list) or `WalletSkeleton`, never a centred spinner. Spinners stay inside buttons only.
 - **Header action** — one `IconButton` in `ScreenHeader trailing`; back is an `IconButton` above the
   header (`AuthLayout showBack` does this).
 - **Destructive** — inline, two-step, next to the thing it deletes. Red only on the confirm.

@@ -7,7 +7,7 @@ import { CoinsIcon } from '@/components/icons';
 import { usePointsBank } from '../hooks/usePointsBank';
 import { entrySummary } from '../lib/pointsCopy';
 
-export function PointsBankRow() {
+export function PointsBankRow({ badge }) {
   const router = useRouter();
   const { data } = usePointsBank();
 
@@ -16,6 +16,7 @@ export function PointsBankRow() {
       icon={CoinsIcon}
       title="Points bank"
       subtitle={entrySummary(data)}
+      badge={badge}
       onPress={() => router.push('/points-bank')}
     />
   );

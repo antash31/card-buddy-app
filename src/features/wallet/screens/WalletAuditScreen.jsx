@@ -10,7 +10,7 @@
 // formats rupees; it never computes a reward, a fee or a verdict itself.
 import { useRouter } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 import { Chip } from '@/components/actions/Chip';
 import { IconButton } from '@/components/actions/IconButton';
@@ -20,6 +20,7 @@ import { TextLink } from '@/components/actions/TextLink';
 import { FormBanner } from '@/components/forms/FormBanner';
 import { ArrowLeftIcon, ArrowRightIcon } from '@/components/icons';
 import { AppScreen } from '@/components/layout/AppScreen';
+import { ScreenSkeleton } from '@/components/motion/Skeleton';
 import { ScreenHeader } from '@/components/layout/ScreenHeader';
 import { SectionLabel } from '@/components/layout/SectionLabel';
 import { Reveal } from '@/components/motion/Reveal';
@@ -110,9 +111,7 @@ export function WalletAuditScreen() {
     return (
       <AppScreen>
         <BackButton />
-        <View style={[styles.centered, { paddingVertical: theme.spacing.huge }]}>
-          <ActivityIndicator color={theme.colors.primary} />
-        </View>
+        <ScreenSkeleton />
       </AppScreen>
     );
   }
@@ -306,9 +305,6 @@ export function WalletAuditScreen() {
 const styles = StyleSheet.create({
   back: {
     alignSelf: 'flex-start',
-  },
-  centered: {
-    alignItems: 'center',
   },
   fact: {
     flexDirection: 'row',

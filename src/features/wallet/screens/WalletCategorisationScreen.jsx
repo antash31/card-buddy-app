@@ -9,7 +9,7 @@
 // than showing an empty map.
 import { useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 import { Chip } from '@/components/actions/Chip';
 import { IconButton } from '@/components/actions/IconButton';
@@ -18,6 +18,7 @@ import { SecondaryButton } from '@/components/actions/SecondaryButton';
 import { FormBanner } from '@/components/forms/FormBanner';
 import { ArrowLeftIcon, ArrowRightIcon, LockIcon } from '@/components/icons';
 import { AppScreen } from '@/components/layout/AppScreen';
+import { ScreenSkeleton } from '@/components/motion/Skeleton';
 import { ScreenHeader } from '@/components/layout/ScreenHeader';
 import { SectionLabel } from '@/components/layout/SectionLabel';
 import { Reveal } from '@/components/motion/Reveal';
@@ -62,9 +63,7 @@ export function WalletCategorisationScreen() {
     return (
       <AppScreen>
         <BackButton />
-        <View style={[styles.centered, { paddingVertical: theme.spacing.huge }]}>
-          <ActivityIndicator color={theme.colors.primary} />
-        </View>
+        <ScreenSkeleton variant="list" />
       </AppScreen>
     );
   }
@@ -188,9 +187,6 @@ export function WalletCategorisationScreen() {
 const styles = StyleSheet.create({
   back: {
     alignSelf: 'flex-start',
-  },
-  centered: {
-    alignItems: 'center',
   },
   lock: {
     width: 48,

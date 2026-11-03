@@ -15,6 +15,7 @@ import {
   goalText,
   joiningText,
   otherFeesText,
+  relationshipFeeText,
   styleText,
   takesFromText,
 } from '../lib/finderCopy';
@@ -23,7 +24,7 @@ const THUMB = 64;
 
 export function PickCard({ pick, caption, goal }) {
   const theme = useTheme();
-  const details = [earnsOnText(pick), takesFromText(pick), otherFeesText(pick), joiningText(pick)].filter(Boolean);
+  const details = [earnsOnText(pick), takesFromText(pick), otherFeesText(pick), joiningText(pick), relationshipFeeText(pick)].filter(Boolean);
   const tags = [goalText(pick, goal), styleText(pick, goal)].filter(Boolean);
 
   return (

@@ -7,6 +7,7 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { Rule } from '@/components/surfaces/Rule';
 import { Surface } from '@/components/surfaces/Surface';
+import { useCountUp } from '@/hooks/useCountUp';
 import { formatRupeesWhole } from '@/lib/money';
 import { useTheme } from '@/providers/ThemeProvider';
 
@@ -26,6 +27,7 @@ function Line({ label, value }) {
 
 export function OverallCard({ overall, cardsTotal, thresholdPct }) {
   const theme = useTheme();
+  const utilisationPct = useCountUp(overall?.utilisationPct);
 
   return (
     <Surface tone="glassTinted" shadow="lg" contentStyle={{ gap: theme.spacing.lg }}>
@@ -33,7 +35,7 @@ export function OverallCard({ overall, cardsTotal, thresholdPct }) {
         <Text style={[theme.textStyles.micro, { color: theme.colors.primary }]}>Across your cards</Text>
         {overall ? (
           <Text style={[theme.textStyles.figure, { color: theme.colors.text }]}>
-            {formatPct(overall.utilisationPct)}
+            {formatPct(utilisationPct)}
             <Text style={[theme.textStyles.title, { color: theme.colors.textMuted }]}> of your limits</Text>
           </Text>
         ) : (

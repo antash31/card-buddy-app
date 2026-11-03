@@ -5,6 +5,7 @@
 import { Text } from 'react-native';
 
 import { Surface } from '@/components/surfaces/Surface';
+import { useCountUp } from '@/hooks/useCountUp';
 import { formatRupeesWhole } from '@/lib/money';
 import { useTheme } from '@/providers/ThemeProvider';
 
@@ -14,6 +15,8 @@ export function FinderSummaryCard({ report }) {
   const theme = useTheme();
   const { wallet, plan } = report;
   const hasPlan = plan.steps.length > 0;
+  const annualNet = useCountUp(wallet?.annualNet);
+  const netAfter = useCountUp(plan.walletNetAfter);
   const cardsWord = plan.steps.length === 1 ? 'the card below' : `the ${plan.steps.length} cards below`;
 
   const notCounted =
@@ -26,7 +29,7 @@ export function FinderSummaryCard({ report }) {
       {report.countsNest ? (
         <>
           <Text style={[theme.textStyles.micro, { color: theme.colors.primary }]}>Your wallet a year, after fees</Text>
-          <Text style={[theme.textStyles.figure, { color: theme.colors.text }]}>{formatRupeesWhole(wallet.annualNet)}</Text>
+          <Text style={[theme.textStyles.figure, { color: theme.colors.text }]}>{formatRupeesWhole(annualNet)}</Text>
           {hasPlan ? (
             <Text style={[theme.textStyles.bodyStrong, { color: theme.colors.text }]}>
               With {cardsWord}: {formatRupeesWhole(plan.walletNetAfter)}{' '}
@@ -41,7 +44,7 @@ export function FinderSummaryCard({ report }) {
           </Text>
           {hasPlan ? (
             <Text style={[theme.textStyles.figure, { color: theme.colors.text }]}>
-              {formatRupeesWhole(plan.walletNetAfter)}
+              {formatRupeesWhole(netAfter)}
               <Text style={[theme.textStyles.title, { color: theme.colors.textMuted }]}> a year</Text>
             </Text>
           ) : null}

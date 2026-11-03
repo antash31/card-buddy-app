@@ -9,7 +9,7 @@
 // computes a value itself.
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { IconButton } from '@/components/actions/IconButton';
 import { SecondaryButton } from '@/components/actions/SecondaryButton';
@@ -17,6 +17,7 @@ import { TextLink } from '@/components/actions/TextLink';
 import { FormBanner } from '@/components/forms/FormBanner';
 import { ArrowLeftIcon } from '@/components/icons';
 import { AppScreen } from '@/components/layout/AppScreen';
+import { ScreenSkeleton } from '@/components/motion/Skeleton';
 import { ScreenHeader } from '@/components/layout/ScreenHeader';
 import { useTheme } from '@/providers/ThemeProvider';
 
@@ -52,12 +53,7 @@ const FORM_HEADER = {
 };
 
 function Loading() {
-  const theme = useTheme();
-  return (
-    <View style={[styles.centered, { paddingVertical: theme.spacing.xxxl }]}>
-      <ActivityIndicator color={theme.colors.primary} />
-    </View>
-  );
+  return <ScreenSkeleton />;
 }
 
 export function CardFinderScreen() {
@@ -161,8 +157,5 @@ export function CardFinderScreen() {
 const styles = StyleSheet.create({
   back: {
     alignSelf: 'flex-start',
-  },
-  centered: {
-    alignItems: 'center',
   },
 });

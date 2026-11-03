@@ -4,9 +4,15 @@
 // up top (the selected one in front), and a labelled list of soft cards below. Adding a card is a
 // header action (and its own tab) once the nest has anything in it; the empty state is the
 // exception, because a nest with nothing in it has exactly one useful next action.
+//
+// Under the stack sits the guide (`NextStepCard`): the one primary button on this screen, always
+// pointed at the most useful thing to do next, with the matching tool row tagged "Next" below it.
+// While the nest loads, the screen holds its shape with placeholders instead of a spinner, and a
+// removed card folds out of the list while the others close the gap.
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, RefreshControl, StyleSheet, Text, View } from 'react-native';
+import { RefreshControl, StyleSheet, Text, View } from 'react-native';
+import Animated, { FadeOut, LinearTransition } from 'react-native-reanimated';
 
 import { TOOL_ROW_TILE } from '@/components/actions/ToolRow';
 import { IconButton } from '@/components/actions/IconButton';
@@ -18,6 +24,7 @@ import { AppScreen } from '@/components/layout/AppScreen';
 import { ScreenHeader } from '@/components/layout/ScreenHeader';
 import { SectionLabel } from '@/components/layout/SectionLabel';
 import { Reveal } from '@/components/motion/Reveal';
+import { WalletSkeleton } from '@/components/motion/Skeleton';
 import { Rule } from '@/components/surfaces/Rule';
 import { Surface } from '@/components/surfaces/Surface';
 import { CardFinderPrompt } from '@/features/card-finder/components/CardFinderPrompt';
@@ -31,8 +38,10 @@ import { useAuthStore } from '@/store/authStore';
 import { stagger } from '@/theme/motion';
 
 import { NestCardRow } from '../components/NestCardRow';
+import { NextStepCard } from '../components/NextStepCard';
 import { WalletStack } from '../components/WalletStack';
 import { useMyCards, useRemoveCard } from '../hooks/useNest';
+import { useWalletGuide } from '../hooks/useWalletGuide';
 
 export function CardNestScreen() {
   const theme = useTheme();
@@ -48,6 +57,12 @@ export function CardNestScreen() {
   const cards = nest.data?.cards ?? [];
   const empty = nest.isSuccess && cards.length === 0;
   const firstName = profile?.fullName?.split(' ')[0];
+
+  const guide = useWalletGuide(cards.length);
+  const nextId = guide.ready ? guide.next?.id : undefined;
+  // A step that was only put off leaves nothing to show; the card fades and the sections below settle.
+  const showGuide = guide.ready && (guide.next !== null || guide.complete);
+  const badgeFor = (id) => (nextId === id ? 'Next' : undefined);
 
   // The selection survives a removal gracefully: if the chosen card is gone, fall back to the first.
   const activeId = cards.some((card) => card.userCardId === selectedId)
@@ -99,11 +114,7 @@ export function CardNestScreen() {
       {banner ? <FormBanner message={banner.message} tone={banner.tone} /> : null}
       {nest.error ? <FormBanner message={nest.error.message} /> : null}
 
-      {nest.isPending ? (
-        <View style={[styles.centered, { paddingVertical: theme.spacing.xxxl }]}>
-          <ActivityIndicator color={theme.colors.primary} />
-        </View>
-      ) : null}
+      {nest.isPending ? <WalletSkeleton /> : null}
 
       {empty ? (
         <Reveal delay={stagger(4)}>
@@ -156,57 +167,75 @@ export function CardNestScreen() {
             />
           </Reveal>
 
-          <Reveal delay={stagger(4)} style={{ gap: theme.spacing.md }}>
-            <SectionLabel label="Wallet tools" />
-            <WalletToolsCard>{({ auditDone }) => <CardFinderRow auditDone={auditDone} />}</WalletToolsCard>
-          </Reveal>
+          {showGuide ? (
+            <Animated.View exiting={FadeOut.duration(220)}>
+              <Reveal delay={stagger(4)}>
+                <NextStepCard guide={guide} />
+              </Reveal>
+            </Animated.View>
+          ) : null}
 
-          <Reveal delay={stagger(4)} style={{ gap: theme.spacing.md }}>
-            <SectionLabel label="Credit & rewards" />
-            <Surface padded={false}>
-              <CreditHealthRow />
-              <Rule inset={theme.spacing.lg + TOOL_ROW_TILE + theme.spacing.md} />
-              <PointsBankRow />
-              <Rule inset={theme.spacing.lg + TOOL_ROW_TILE + theme.spacing.md} />
-              <CardLabRow />
-            </Surface>
-          </Reveal>
+          <Animated.View layout={SETTLE}>
+            <Reveal delay={stagger(5)} style={{ gap: theme.spacing.md }}>
+              <SectionLabel label="Wallet tools" />
+              <WalletToolsCard auditBadge={badgeFor('audit')}>
+                {({ auditDone }) => <CardFinderRow auditDone={auditDone} />}
+              </WalletToolsCard>
+            </Reveal>
+          </Animated.View>
 
-          <View style={{ gap: theme.spacing.md }}>
+          <Animated.View layout={SETTLE}>
+            <Reveal delay={stagger(6)} style={{ gap: theme.spacing.md }}>
+              <SectionLabel label="Credit & rewards" />
+              <Surface padded={false}>
+                <CreditHealthRow badge={badgeFor('limits')} />
+                <Rule inset={theme.spacing.lg + TOOL_ROW_TILE + theme.spacing.md} />
+                <PointsBankRow badge={badgeFor('points')} />
+                <Rule inset={theme.spacing.lg + TOOL_ROW_TILE + theme.spacing.md} />
+                <CardLabRow />
+              </Surface>
+            </Reveal>
+          </Animated.View>
+
+          <Animated.View layout={SETTLE} style={{ gap: theme.spacing.md }}>
             <SectionLabel label="Your cards" count={cards.length} />
 
             <View style={{ gap: theme.spacing.md }}>
               {cards.map((card, index) => (
-                <NestCardRow
+                <Animated.View
                   key={card.userCardId}
-                  card={card}
-                  index={index}
-                  selected={card.userCardId === activeId}
-                  confirming={confirmingId === card.userCardId}
-                  removing={remove.isPending && remove.variables === card.userCardId}
-                  onSelect={() => setSelectedId(card.userCardId)}
-                  onDetails={() => openDetails(card)}
-                  onAskRemove={() => {
-                    setBanner(null);
-                    setConfirmingId(card.userCardId);
-                  }}
-                  onCancel={() => setConfirmingId(null)}
-                  onConfirm={() => confirmRemove(card)}
-                />
+                  exiting={FadeOut.duration(220)}
+                  layout={SETTLE}
+                >
+                  <NestCardRow
+                    card={card}
+                    index={index}
+                    selected={card.userCardId === activeId}
+                    confirming={confirmingId === card.userCardId}
+                    removing={remove.isPending && remove.variables === card.userCardId}
+                    onSelect={() => setSelectedId(card.userCardId)}
+                    onDetails={() => openDetails(card)}
+                    onAskRemove={() => {
+                      setBanner(null);
+                      setConfirmingId(card.userCardId);
+                    }}
+                    onCancel={() => setConfirmingId(null)}
+                    onConfirm={() => confirmRemove(card)}
+                  />
+                </Animated.View>
               ))}
             </View>
-          </View>
+          </Animated.View>
         </>
       ) : null}
     </AppScreen>
   );
 }
 
+// How sections and rows move into a gap left by a removed card or a put-off guide step.
+const SETTLE = LinearTransition.springify().dampingRatio(1).duration(400);
+
 const styles = StyleSheet.create({
-  centered: {
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   sample: {
     alignItems: 'center',
     paddingTop: 8,

@@ -7,7 +7,7 @@ import { ShieldIcon } from '@/components/icons';
 import { useCreditHealth } from '../hooks/useCreditHealth';
 import { entrySummary } from '../lib/creditCopy';
 
-export function CreditHealthRow() {
+export function CreditHealthRow({ badge }) {
   const router = useRouter();
   const { data } = useCreditHealth();
 
@@ -16,6 +16,7 @@ export function CreditHealthRow() {
       icon={ShieldIcon}
       title="CIBIL Protector"
       subtitle={entrySummary(data)}
+      badge={badge}
       onPress={() => router.push('/credit-health')}
     />
   );

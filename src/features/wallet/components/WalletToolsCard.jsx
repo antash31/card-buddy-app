@@ -19,7 +19,7 @@ import { useTheme } from '@/providers/ThemeProvider';
 
 import { useWalletStatus } from '../hooks/useWallet';
 
-export function WalletToolsCard({ children }) {
+export function WalletToolsCard({ children, auditBadge }) {
   const theme = useTheme();
   const router = useRouter();
   const status = useWalletStatus();
@@ -38,6 +38,7 @@ export function WalletToolsCard({ children }) {
             ? `Done · ${formatRupeesWhole(status.data.monthlyTotal)} a month. Tap to review.`
             : 'Find out which cards to keep, close or add.'
         }
+        badge={auditBadge}
         onPress={() => router.push('/wallet-audit')}
       />
       <Rule inset={ruleInset} />
