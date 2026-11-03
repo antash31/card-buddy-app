@@ -10,6 +10,8 @@ import { CardLabScreen } from './CardLabScreen';
 const mockPush = jest.fn();
 const mockReplace = jest.fn();
 let mockLab;
+let mockDetails;
+let mockTransactions;
 let mockParams;
 
 jest.mock('@react-native-async-storage/async-storage', () =>
@@ -31,7 +33,11 @@ jest.mock('expo-router', () => ({
   useLocalSearchParams: () => mockParams,
   useFocusEffect: jest.fn(),
 }));
-jest.mock('../hooks/useCardLab', () => ({ useCardLab: () => mockLab }));
+jest.mock('../hooks/useCardLab', () => ({
+  useCardLab: () => mockLab,
+  useCardDetails: () => mockDetails,
+  useCardTransactions: () => mockTransactions,
+}));
 jest.mock('@/components/motion/Reveal', () => ({ Reveal: ({ children }) => children }));
 jest.mock('@/components/motion/PressableScale', () => {
   const { Pressable } = require('react-native');
@@ -88,6 +94,31 @@ const freeCard = {
   extras: [],
 };
 
+const earnGroup = (over) => ({
+  id: 'g', base: false, rewardType: 'cashback_percent', rate: 5, per: null, valuePerRupee: 0.05, times: 5, places: [],
+  channel: null, international: null, txnType: null, minTxn: null, maxTxn: null, needs: [], promoCode: false,
+  destination: 'card_statement', fallbackOnly: false, startsOn: null, endsOn: null, ...over,
+});
+
+const detailsFixture = {
+  userCardId: 'u1',
+  cardId: 'c1',
+  asOf: '2026-11-03',
+  earn: {
+    base: [earnGroup({ id: 'b', base: true, rate: 1, times: 1, valuePerRupee: 0.01 })],
+    bonus: [earnGroup({ id: 'x', rate: 5, times: 5, places: [{ kind: 'merchant', label: 'Swiggy' }, { kind: 'merchant', label: 'Zomato' }] })],
+    same: [earnGroup({ id: 's', rate: 1, times: 1, places: [{ kind: 'category', label: 'Telecom' }] })],
+  },
+  caps: [{ id: 'k', basis: 'fixed', amount: 500, unit: 'rupees', multiple: null, multipleOf: null, period: 'calendar_month', scope: 'card', afterCap: 'earns_zero', places: [], channel: null }],
+  exclusions: [{ id: 'e', kind: 'category', label: 'Fuel', channel: null, appliesTo: 'earning' }],
+  routes: [],
+  paysPoints: false,
+  charges: [
+    { id: 'f', label: 'Forex markup', feeClass: 'transactional', value: 3.5, unit: 'percent', tiers: [], minFee: null, maxFee: null, above: null, places: [], tax: true, skip: null, startsOn: null, endsOn: null },
+  ],
+  taxRate: 0.18,
+};
+
 const settled = (cards) => ({ isPending: false, error: null, data: { asOf: '2026-10-28', cards }, refetch: jest.fn() });
 
 beforeEach(() => {
@@ -95,6 +126,8 @@ beforeEach(() => {
   mockReplace.mockReset();
   mockParams = { userCardId: 'u1' };
   mockLab = settled([atlas, freeCard]);
+  mockDetails = { isPending: false, error: null, data: detailsFixture, refetch: jest.fn() };
+  mockTransactions = { isPending: false, error: null, data: { events: [] }, refetch: jest.fn() };
 });
 
 describe('the list', () => {
@@ -119,7 +152,8 @@ describe('the list', () => {
 describe('a card’s page', () => {
   test('shows the price, the sections with words explained, and what it could not find', () => {
     wrap(<CardLabCardScreen />);
-    expect(screen.getByLabelText('Rs.5,900 a year')).toBeTruthy();
+    fireEvent.press(screen.getByLabelText('Fees & perks'));
+    expect(screen.getAllByLabelText('Rs.5,900 a year').length).toBeGreaterThan(0);
     expect(screen.getByText('You pay this every year. Spending more does not change it.')).toBeTruthy();
     expect(screen.getByText('Prizes for spending')).toBeTruthy();
     expect(screen.getByText('Lounges')).toBeTruthy();
@@ -142,7 +176,63 @@ describe('a card’s page', () => {
   test('never calls an unknown price free', () => {
     mockParams = { userCardId: 'u2' };
     wrap(<CardLabCardScreen />);
-    expect(screen.getByText('Not known yet')).toBeTruthy();
+    fireEvent.press(screen.getByLabelText('Fees & perks'));
+    expect(screen.getAllByText('Not known yet').length).toBeGreaterThan(0);
     expect(screen.queryByText(/free to keep/i)).toBeNull();
+  });
+});
+
+describe('a card’s tabs', () => {
+  test('opens on Rewards: the 5x places, the everyday rate, limits and what earns nothing', () => {
+    wrap(<CardLabCardScreen />);
+    expect(screen.getByText('Swiggy and Zomato')).toBeTruthy();
+    // The highlight strip and the row both carry the multiple.
+    expect(screen.getAllByText('5x')).toHaveLength(2);
+    expect(screen.getAllByText('On most buys').length).toBeGreaterThan(0);
+    expect(screen.getByText('You can earn at most Rs.500 each month.')).toBeTruthy();
+    expect(screen.getByText('\u2022  Fuel')).toBeTruthy();
+    expect(screen.getByText(/^Telecom/)).toBeTruthy();
+  });
+
+  test('Fees & perks lists the other charges after the price and perks', () => {
+    wrap(<CardLabCardScreen />);
+    fireEvent.press(screen.getByLabelText('Fees & perks'));
+    expect(screen.getByText('Forex markup')).toBeTruthy();
+    expect(screen.getByText('3.5%')).toBeTruthy();
+    expect(screen.getByText('Tax is added on top.')).toBeTruthy();
+    expect(screen.getByText('Prizes for spending')).toBeTruthy();
+  });
+
+  test('Rewards shows a retry when the details could not load', () => {
+    mockDetails = { isPending: false, error: new Error('Could not load how this card earns.'), data: undefined, refetch: jest.fn() };
+    wrap(<CardLabCardScreen />);
+    expect(screen.getByText('Could not load how this card earns.')).toBeTruthy();
+    fireEvent.press(screen.getByText('Try again'));
+    expect(mockDetails.refetch).toHaveBeenCalled();
+  });
+
+  test('Transactions shows the latest buys, newest first, with a minus for spending', () => {
+    mockTransactions = {
+      isPending: false, error: null, refetch: jest.fn(),
+      data: {
+        events: [
+          { eventId: 'a', merchantRaw: 'SWIGGY', merchantCode: null, eventType: 'purchase', currency: 'INR', amountMinor: 45000, direction: 'debit', occurredAt: '2026-11-02T10:00:00.000Z', categoryCode: 'food_delivery', source: 'android_sms', processingState: 'confirmed', transactionStatus: 'posted' },
+          { eventId: 'b', merchantRaw: 'Refund', merchantCode: null, eventType: 'refund', currency: 'INR', amountMinor: 10000, direction: 'credit', occurredAt: '2026-11-01T10:00:00.000Z', categoryCode: null, source: 'gmail', processingState: 'confirmed', transactionStatus: 'posted' },
+        ],
+      },
+    };
+    wrap(<CardLabCardScreen />);
+    fireEvent.press(screen.getByLabelText('Transactions'));
+    expect(screen.getByText('SWIGGY')).toBeTruthy();
+    expect(screen.getByText('\u2212Rs.450.00')).toBeTruthy();
+    expect(screen.getByText('+Rs.100.00')).toBeTruthy();
+  });
+
+  test('Transactions with nothing tracked says so and offers to turn tracking on', () => {
+    wrap(<CardLabCardScreen />);
+    fireEvent.press(screen.getByLabelText('Transactions'));
+    expect(screen.getByText('No buys on this card yet.')).toBeTruthy();
+    fireEvent.press(screen.getByText('Turn on tracking'));
+    expect(mockPush).toHaveBeenCalledWith('/tracking');
   });
 });

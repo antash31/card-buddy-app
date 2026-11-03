@@ -1,25 +1,37 @@
-// #genai: One card's page in Card Lab: what it costs, then prizes, gifts, lounges and other free
-// things, each in plain words. Sections with nothing in them are left out and named in one line.
+// #genai: One card's page in Card Lab, in three tabs:
+//   Rewards       how it earns, where it earns more, limits, what earns nothing, spending points
+//   Fees & perks  what it costs, prizes, gifts, lounges, other free things, and every other charge
+//   Transactions  the latest tracked buys on this card
 //
 // The page states the rules; it never says how far along someone is. Hard words are explained once,
-// under the first thing that uses them (see `cardView`).
+// under the first thing that uses them (see `cardView`). The header and the Fees & perks tab need
+// only the lab; Rewards needs the card's details; Transactions loads when it is opened.
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { ActivityIndicator, Text, View } from 'react-native';
+import { useState } from 'react';
+import { Text, View } from 'react-native';
 
 import { IconButton } from '@/components/actions/IconButton';
 import { SecondaryButton } from '@/components/actions/SecondaryButton';
+import { CardArt } from '@/components/brand/CardArt';
 import { FormBanner } from '@/components/forms/FormBanner';
 import { ArrowLeftIcon } from '@/components/icons';
 import { AppScreen } from '@/components/layout/AppScreen';
+import { ScreenSkeleton } from '@/components/motion/Skeleton';
 import { ScreenHeader } from '@/components/layout/ScreenHeader';
 import { Reveal } from '@/components/motion/Reveal';
 import { useTheme } from '@/providers/ThemeProvider';
 import { stagger } from '@/theme/motion';
 
+import { CardTabs } from '../components/CardTabs';
+import { ChargesSection } from '../components/ChargesSection';
 import { CostCard } from '../components/CostCard';
+import { HighlightStrip } from '../components/HighlightStrip';
 import { LabSection } from '../components/LabSection';
-import { useCardLab } from '../hooks/useCardLab';
+import { RewardsPanel } from '../components/RewardsPanel';
+import { TransactionsPanel } from '../components/TransactionsPanel';
+import { useCardDetails, useCardLab } from '../hooks/useCardLab';
 import { SOURCE_NOTE, cardView } from '../lib/cardLabCopy';
+import { highlights } from '../lib/rewardsCopy';
 
 function BackButton() {
   const router = useRouter();
@@ -39,6 +51,8 @@ export function CardLabCardScreen() {
   const router = useRouter();
   const { userCardId } = useLocalSearchParams();
   const lab = useCardLab();
+  const details = useCardDetails(userCardId);
+  const [tab, setTab] = useState('rewards');
 
   if (lab.isPending || (lab.error && !lab.data)) {
     return (
@@ -50,9 +64,7 @@ export function CardLabCardScreen() {
             <SecondaryButton label="Try again" onPress={lab.refetch} />
           </>
         ) : (
-          <View style={{ alignItems: 'center', paddingVertical: theme.spacing.xxxl }}>
-            <ActivityIndicator color={theme.colors.primary} />
-          </View>
+          <ScreenSkeleton />
         )}
       </AppScreen>
     );
@@ -75,24 +87,55 @@ export function CardLabCardScreen() {
   return (
     <AppScreen>
       <BackButton />
-      <ScreenHeader eyebrow={card.bank} title={card.cardName} titleLines={3} description="What this card costs, and what it gives you." />
+      <ScreenHeader eyebrow={card.bank} title={card.cardName} titleLines={3} description="Everything this card earns, costs and gives." />
+
+      <View style={{ alignItems: 'flex-start' }}>
+        <CardArt width={260} bank={card.bank} network={card.network} title={card.cardName} subtitle={card.bank} />
+      </View>
 
       {lab.error ? <FormBanner message={lab.error.message} /> : null}
 
-      <Reveal delay={stagger(1)}>
-        <CostCard cost={view.cost} />
-      </Reveal>
-
-      {view.sections.map((section, index) => (
-        <Reveal key={section.key} delay={stagger(Math.min(index + 2, 6))}>
-          <LabSection section={section} />
+      {details.data ? (
+        <Reveal delay={stagger(1)}>
+          <HighlightStrip items={highlights(details.data, view.cost)} />
         </Reveal>
-      ))}
+      ) : null}
 
-      <View style={{ gap: theme.spacing.sm }}>
-        {view.missing ? <Text style={[theme.textStyles.body, { color: theme.colors.textMuted }]}>{view.missing}</Text> : null}
-        <Text style={[theme.textStyles.caption, { color: theme.colors.textMuted }]}>{SOURCE_NOTE}</Text>
-      </View>
+      <CardTabs value={tab} onChange={setTab} />
+
+      {tab === 'rewards' ? <RewardsTab details={details} /> : null}
+
+      {tab === 'fees' ? (
+        <>
+          <CostCard cost={view.cost} />
+
+          {view.sections.map((section) => (
+            <LabSection key={section.key} section={section} />
+          ))}
+
+          {view.missing ? <Text style={[theme.textStyles.body, { color: theme.colors.textMuted }]}>{view.missing}</Text> : null}
+
+          {details.data ? <ChargesSection charges={details.data.charges} /> : null}
+          {details.error && !details.data ? <FormBanner message={details.error.message} /> : null}
+
+          <Text style={[theme.textStyles.caption, { color: theme.colors.textMuted }]}>{SOURCE_NOTE}</Text>
+        </>
+      ) : null}
+
+      {tab === 'transactions' ? <TransactionsPanel userCardId={card.userCardId} /> : null}
     </AppScreen>
   );
+}
+
+function RewardsTab({ details }) {
+  if (details.error && !details.data) {
+    return (
+      <>
+        <FormBanner message={details.error.message} />
+        <SecondaryButton label="Try again" onPress={details.refetch} />
+      </>
+    );
+  }
+  if (details.isPending) return <ScreenSkeleton variant="list" />;
+  return <RewardsPanel details={details.data} />;
 }
