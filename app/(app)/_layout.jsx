@@ -1,4 +1,4 @@
-// #genai: Authenticated area — four tabs in a floating glass capsule.
+// #genai: Authenticated area — four tabs (Nest, Lab, Add, Profile) in a floating glass capsule.
 import { Tabs } from 'expo-router';
 
 import { TabBar } from '@/components/navigation/TabBar';
@@ -29,10 +29,9 @@ export default function AppLayout() {
         }}
       >
         <Tabs.Screen name="index" options={{ title: 'Nest' }} />
-        <Tabs.Screen name="swipemax" options={{ title: 'SwipeMax' }} />
+        <Tabs.Screen name="card-lab" options={{ title: 'Lab' }} />
         <Tabs.Screen name="add-card" options={{ title: 'Add' }} />
         <Tabs.Screen name="profile" options={{ title: 'Profile' }} />
-        <Tabs.Screen name="chat" options={{ href: null, title: 'Ask' }} />
         <Tabs.Screen name="tracking" options={{ href: null }} />
         <Tabs.Screen name="transaction-review" options={{ href: null }} />
         <Tabs.Screen name="card-details" options={{ href: null }} />
@@ -41,7 +40,6 @@ export default function AppLayout() {
         <Tabs.Screen name="credit-health" options={{ href: null }} />
         <Tabs.Screen name="points-bank" options={{ href: null }} />
         <Tabs.Screen name="card-finder" options={{ href: null }} />
-        <Tabs.Screen name="card-lab" options={{ href: null }} />
         <Tabs.Screen name="card-lab-card" options={{ href: null }} />
       </Tabs>
     </>

@@ -19,4 +19,4 @@ Rules that keep this scalable:
 - A feature should **not** import from another feature's internals. If two features need the
   same thing, promote it to a shared layer in `src/`.
 - Onboarding step 3 is allowed to compose Card Nest's `AddCardScreen` because that is the real add flow, not a copy.
-- SwipeMax and chat read the nest through Express (`/api/swipemax/*`), not by importing Card Nest internals.
+- Features that need the nest (Wallet Audit, Card Lab, Points Bank…) read it through Express, not by importing Card Nest internals.

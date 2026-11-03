@@ -15,14 +15,14 @@
 // opens the app at a payment counter, not at leisure. Selection is carried by the lens, the accent
 // colour AND a heavier label, so it never depends on colour alone.
 //
-// Secondary routes that are not tabs (Ask, Tracking, Card details, Wallet audit, CIBIL Protector, Points bank…) keep their parent tab lit, so
+// Secondary routes that are not tabs (Tracking, Card details, Wallet audit, CIBIL Protector, Points bank…) keep their parent tab lit, so
 // the user always has an answer to "where am I?".
 import { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { NestIcon, PlusIcon, SwipeMaxIcon, UserIcon } from '@/components/icons';
+import { FlaskIcon, NestIcon, PlusIcon, UserIcon } from '@/components/icons';
 import { Glass } from '@/components/surfaces/Glass';
 import { useReduceMotion } from '@/hooks/useMotionPreferences';
 import { fireHaptic } from '@/lib/haptics';
@@ -32,14 +32,13 @@ import { springs, timings } from '@/theme/motion';
 // Keyed by route name so the bar's contents are declared here rather than inferred from options.
 const TABS = {
   index: { label: 'Nest', Icon: NestIcon },
-  swipemax: { label: 'SwipeMax', Icon: SwipeMaxIcon },
+  'card-lab': { label: 'Lab', Icon: FlaskIcon },
   'add-card': { label: 'Add', Icon: PlusIcon },
   profile: { label: 'Profile', Icon: UserIcon },
 };
 
 // Non-tab routes and the tab they live under.
 const PARENT_TAB = {
-  chat: 'swipemax',
   tracking: 'profile',
   'transaction-review': 'profile',
   'card-details': 'index',
@@ -48,8 +47,7 @@ const PARENT_TAB = {
   'credit-health': 'index',
   'points-bank': 'index',
   'card-finder': 'index',
-  'card-lab': 'index',
-  'card-lab-card': 'index',
+  'card-lab-card': 'card-lab',
 };
 
 const INNER_PADDING = 6;

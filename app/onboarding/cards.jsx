@@ -25,7 +25,7 @@ export default function OnboardingCards() {
       header={{
         eyebrow: 'Card Nest',
         title: 'Add your cards',
-        description: 'So SwipeMax can start comparing the cards you actually carry.',
+        description: 'So Card Buddy works from the cards you actually carry.',
       }}
       footer={({ hasCards }) => (
         <View style={{ gap: theme.spacing.md }}>

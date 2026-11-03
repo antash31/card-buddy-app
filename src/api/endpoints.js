@@ -30,6 +30,7 @@ export const endpoints = {
   userCards: {
     root: '/user-cards',
     remove: (userCardId) => `/user-cards/${userCardId}/remove`,
+    transactions: (userCardId) => `/user-cards/${userCardId}/transactions`,
   },
 
   wallet: {
@@ -51,20 +52,12 @@ export const endpoints = {
 
   cardLab: {
     overview: '/card-lab',
+    details: (userCardId) => `/card-lab/cards/${userCardId}/details`,
   },
 
   recommendations: {
     root: '/recommendations',
     form: '/recommendations/form',
     preview: '/recommendations/preview',
-  },
-
-  swipemax: {
-    compare: '/swipemax/compare',
-    capConsumption: (capId) => `/swipemax/caps/${capId}/consumption`,
-    capSelfReport: (capId) => `/swipemax/caps/${capId}/self-report`,
-    chatSessions: '/swipemax/chat/sessions',
-    chatSession: (sessionId) => `/swipemax/chat/sessions/${sessionId}`,
-    chatMessages: (sessionId) => `/swipemax/chat/sessions/${sessionId}/messages`,
   },
 };

@@ -26,6 +26,5 @@ export function useTrackingMutation(fn) {
   const client = useQueryClient();
   return useMutation({ mutationFn: fn, onSuccess: async () => {
     await client.invalidateQueries({ queryKey: ['tracking'] });
-    await client.invalidateQueries({ queryKey: ['swipemax'] });
   } });
 }
