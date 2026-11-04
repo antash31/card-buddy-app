@@ -314,8 +314,16 @@ the whole account page descends with it; push it up, tap the dimmed Cards below,
 One shared value (how far down the bead is) drives everything: the bead stretches as it moves, the cord
 lengthens, the page's bottom edge trails the bead and then rides with it, and Cards recede and dim behind.
 Release springs to the nearer end carrying the flick's speed (a fast flick decides on its own). Fully down,
-the bead sits on the page's edge as an up-arrow, still the handle. The navigation bar steps out of the way
-while the curtain is down (`curtainStore`). Reduced motion drops the stretch, tug and breathing.
+the bead sits on the page's edge as an up-arrow, still the handle. The page is exactly as tall as the room it has when down (top of the screen to just above the bead), so none
+of it is ever above the screen. The navigation bar steps out of the way while the curtain is down (`curtainStore`). Reduced motion drops the stretch, tug and breathing.
+
+### Account card — `profile/ProfileScreen` and the characters
+The account page is a profile card: a sky banner, a character standing on its edge, the name, a stat row
+(cards, banks, networks) and a row of the buttons that matter (tracking, theme, sign out). `brand/Character`
+draws eight characters from parts (sky, shoulders, a lit round head, hair, eyes, glasses, freckles, a beard,
+a bag strap); everyone has one — chosen, or picked from their name until they choose — and the banner takes
+its sky from it. The bar beside the character is the wallet: a tick per card, in that card's colour. The
+character is stored on the device (`settingsStore.characterId`) and is the face of the bead on Cards.
 
 ### Card row — `card-nest/WalletStack`
 Cards in a horizontally snapping row that pulls focus from one card to the next. Everything is a function

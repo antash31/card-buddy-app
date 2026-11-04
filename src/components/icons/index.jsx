@@ -206,3 +206,22 @@ export function CoinsIcon(props) {
     </Glyph>
   );
 }
+
+/** Tracking — a pulse line. */
+export function ActivityIcon(props) {
+  return (
+    <Glyph {...props}>
+      <Polyline points="3 12 7.5 12 10 5.5 14 18.5 16.5 12 21 12" />
+    </Glyph>
+  );
+}
+
+export function LogOutIcon(props) {
+  return (
+    <Glyph {...props}>
+      <Path d="M15 20H6.5A1.5 1.5 0 0 1 5 18.5v-13A1.5 1.5 0 0 1 6.5 4H15" />
+      <Polyline points="14 8.5 18.5 12 14 15.5" />
+      <Line x1="18.5" y1="12" x2="9.5" y2="12" />
+    </Glyph>
+  );
+}

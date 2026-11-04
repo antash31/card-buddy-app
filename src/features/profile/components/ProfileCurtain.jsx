@@ -3,7 +3,7 @@
 // and it goes away.
 //
 // One shared value, `y`, is how far the bead has been pulled (0 hanging, `open` fully down). Everything
-// is a function of it:
+// is a function of it (the bead shows the person's character, which turns into an up-arrow once the page is down):
 //   - the bead follows the finger and stretches as it goes, the cord lengthens behind it,
 //   - the page's bottom edge trails the bead, catching up to it after the first stretch, so the page seems
 //     to be dragged down by the cord rather than teleporting to the finger,
@@ -13,7 +13,7 @@
 // Fully down, the bead sits on the page's bottom edge turned to an up-arrow, still the handle.
 // While the curtain is down the navigation bar steps out of the way (`useCurtainStore`).
 import { useEffect, useState } from 'react';
-import { Image, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
   Easing,
@@ -31,10 +31,13 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Character } from '@/components/brand/Character';
+import { characterFor } from '@/components/brand/characters';
 import { ChevronRightIcon } from '@/components/icons';
 import { useReduceMotion } from '@/hooks/useMotionPreferences';
 import { useTheme } from '@/providers/ThemeProvider';
 import { useAuthStore } from '@/store/authStore';
+import { useSettingsStore } from '@/store/settingsStore';
 import { rubberband } from '@/theme/motion';
 
 import { useCurtainStore } from '../store/curtainStore';
@@ -50,22 +53,13 @@ const spring = (velocity) => {
   return { damping: 21, stiffness: 170, mass: 1, velocity };
 };
 
-function initialsOf(name) {
-  // Two at most: three or more stops reading as a monogram.
-  return (name ?? '')
-    .split(' ')
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0].toUpperCase())
-    .join('');
-}
-
 export function ProfileCurtain({ children }) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const reduceMotion = useReduceMotion();
   const { width, height } = useWindowDimensions();
   const profile = useAuthStore((state) => state.profile);
+  const characterId = useSettingsStore((state) => state.characterId);
   const setOpen = useCurtainStore((state) => state.setOpen);
 
   // Where the bead hangs (its centre, from the top of the screen) and how far down it is pulled when open.
@@ -138,7 +132,9 @@ export function ProfileCurtain({ children }) {
 
   const gesture = Gesture.Race(pan, tap);
 
-  // The page's bottom edge: level with the bead once pulled a little, trailing above it before that.
+  // The page is exactly as tall as the room it has when fully down (top of the screen to just above the
+  // bead), so nothing of it is ever above the screen at rest-down. Its bottom edge: level with the bead
+  // once pulled a little, trailing above it before that.
   const edge = (value) => {
     'worklet';
     return value + hang * Math.min(value / hang, 1);
@@ -154,7 +150,7 @@ export function ProfileCurtain({ children }) {
   const scrimStyle = useAnimatedStyle(() => ({ opacity: Math.min(y.value / open, 1) * 0.55 }));
   const sheetStyle = useAnimatedStyle(() => ({
     opacity: interpolate(y.value, [0, 3], [0, 1], Extrapolation.CLAMP),
-    transform: [{ translateY: edge(y.value) - height }],
+    transform: [{ translateY: edge(y.value) - downBottom }],
   }));
   const cordStyle = useAnimatedStyle(() => ({ height: Math.max(hang - ORB / 2 + y.value + nudge.value, 0) }));
 
@@ -170,10 +166,10 @@ export function ProfileCurtain({ children }) {
     opacity: (1 - Math.min(y.value / 18, 1)) * (0.5 - breath.value * 0.5),
     transform: [{ scale: 1 + breath.value * 0.55 }],
   }));
-  const initialsStyle = useAnimatedStyle(() => ({ opacity: 1 - Math.min(y.value / (open * 0.5), 1) }));
+  const characterStyle = useAnimatedStyle(() => ({ opacity: 1 - Math.min(y.value / (open * 0.5), 1) }));
   const arrowStyle = useAnimatedStyle(() => ({ opacity: Math.min(Math.max((y.value - open * 0.5) / (open * 0.5), 0), 1) }));
 
-  const initials = initialsOf(profile?.fullName) || '·';
+  const character = characterFor(profile?.fullName, characterId);
 
   return (
     <View style={styles.root}>
@@ -192,7 +188,7 @@ export function ProfileCurtain({ children }) {
         pointerEvents="box-none"
         style={[
           styles.sheet,
-          { height, borderBottomLeftRadius: SHEET_RADIUS, borderBottomRightRadius: SHEET_RADIUS },
+          { height: downBottom, borderBottomLeftRadius: SHEET_RADIUS, borderBottomRightRadius: SHEET_RADIUS },
           theme.materials.shadow.lg,
           sheetStyle,
         ]}
@@ -219,15 +215,9 @@ export function ProfileCurtain({ children }) {
           />
           <View style={[styles.orb, { backgroundColor: theme.colors.primary }, theme.materials.button.glow]}>
             <View style={[styles.ring, { borderColor: 'rgba(255,255,255,0.45)' }]} />
-            {profile?.avatarUrl ? (
-              <Animated.View style={[StyleSheet.absoluteFill, initialsStyle]}>
-                <Image source={{ uri: profile.avatarUrl }} accessibilityIgnoresInvertColors style={styles.avatar} />
-              </Animated.View>
-            ) : (
-              <Animated.View style={initialsStyle}>
-                <Text style={[theme.textStyles.bodyStrong, { color: theme.colors.onPrimary }]}>{initials}</Text>
-              </Animated.View>
-            )}
+            <Animated.View pointerEvents="none" style={[styles.face, characterStyle]}>
+              <Character character={character} size={ORB - 8} />
+            </Animated.View>
             <Animated.View pointerEvents="none" style={[styles.arrow, arrowStyle]}>
               <View style={styles.up}>
                 <ChevronRightIcon size={22} color={theme.colors.onPrimary} />
@@ -290,10 +280,10 @@ const styles = StyleSheet.create({
     borderRadius: ORB / 2,
     borderWidth: 1.5,
   },
-  avatar: {
-    width: ORB,
-    height: ORB,
-    borderRadius: ORB / 2,
+  face: {
+    ...StyleSheet.absoluteFillObject,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   arrow: {
     ...StyleSheet.absoluteFillObject,
