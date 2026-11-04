@@ -13,7 +13,7 @@ import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { FluidGradient } from '@/components/brand/FluidGradient';
 import { GRADIENTS, LOOKS, gradientById } from '@/components/brand/gradients';
 import { Glass } from '@/components/surfaces/Glass';
-import { ActivityIcon, ArrowRightIcon, DeviceIcon, LogOutIcon, MoonIcon, NestIcon, ShieldIcon, SunIcon } from '@/components/icons';
+import { ActivityIcon, DeviceIcon, LogOutIcon, MoonIcon, NestIcon, ShieldIcon, SunIcon } from '@/components/icons';
 import { AppScreen } from '@/components/layout/AppScreen';
 import { PressableScale } from '@/components/motion/PressableScale';
 import { Reveal } from '@/components/motion/Reveal';
@@ -60,8 +60,6 @@ function inkFor(look, gradient, theme) {
       control: theme.colors.borderStrong,
       cta: solid,
       onCta: onSolid,
-      ctaCircle: onSolid,
-      onCtaCircle: solid,
       round: theme.colors.surfaceAlt,
       onRound: theme.colors.text,
       roundBorder: theme.colors.border,
@@ -79,8 +77,6 @@ function inkFor(look, gradient, theme) {
       control: 'rgba(27,34,51,0.4)',
       cta: '#0E1220',
       onCta: '#FFFFFF',
-      ctaCircle: '#FFFFFF',
-      onCtaCircle: '#0E1220',
       round: 'rgba(255,255,255,0.45)',
       onRound: '#1B2233',
       roundBorder: 'rgba(27,34,51,0.25)',
@@ -97,8 +93,6 @@ function inkFor(look, gradient, theme) {
     control: 'rgba(255,255,255,0.55)',
     cta: 'rgba(255,255,255,0.95)',
     onCta: '#0E1220',
-    ctaCircle: '#0E1220',
-    onCtaCircle: '#FFFFFF',
     round: 'rgba(255,255,255,0.18)',
     onRound: '#FFFFFF',
     roundBorder: 'rgba(255,255,255,0.45)',
@@ -237,10 +231,7 @@ export function ProfileScreen({ onClose }) {
           hitSlop={0}
           style={[styles.cta, { backgroundColor: ink.cta }]}
         >
-          <View style={[styles.ctaCircle, { backgroundColor: ink.ctaCircle }]}>
-            <ArrowRightIcon size={24} color={ink.onCtaCircle} />
-          </View>
-          <Text style={[theme.textStyles.heading, styles.ctaLabel, { color: ink.onCta }]}>Tracking</Text>
+          <Text style={[theme.textStyles.bodyStrong, { color: ink.onCta }]}>Tracking</Text>
         </PressableScale>
         <PressableScale
           accessibilityRole="button"
@@ -253,7 +244,7 @@ export function ProfileScreen({ onClose }) {
           hitSlop={0}
           style={[styles.round, { backgroundColor: ink.round, borderColor: ink.roundBorder }]}
         >
-          <LogOutIcon size={26} color={ink.onRound} />
+          <LogOutIcon size={24} color={ink.onRound} />
         </PressableScale>
       </View>
     </View>
@@ -461,28 +452,15 @@ const styles = StyleSheet.create({
   },
   cta: {
     flex: 1,
-    height: 72,
-    borderRadius: 36,
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingLeft: 10,
-    paddingRight: 64,
-  },
-  ctaCircle: {
-    width: 52,
-    height: 52,
-    borderRadius: 26,
+    height: 56,
+    borderRadius: 28,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  ctaLabel: {
-    flex: 1,
-    textAlign: 'center',
-  },
   round: {
-    width: 72,
-    height: 72,
-    borderRadius: 36,
+    width: 56,
+    height: 56,
+    borderRadius: 28,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
