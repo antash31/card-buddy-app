@@ -32,7 +32,7 @@ component (the one exception is decorative illustration, e.g. the lime scribble 
 2. **Soft cards, generously rounded.** Grouped content lives on `Surface` cards — white, 28pt
    corners, a long low blue-tinted shadow. Separate cards with space, not borders.
 3. **Glass is for what floats.** Liquid glass is reserved for surfaces that genuinely sit above
-   moving content or want to feel special: the tab capsule, the composer, round icon lenses, the
+   moving content or want to feel special: the composer, round icon lenses, the
    identity card, the verdict. Never for every card — that is just a blur tax.
 4. **One accent.** Blue is the only chromatic colour a *control* is ever painted in. Bright
    illustration colours (lime, coral, violet, sun…) appear on decoration only — card art, the
@@ -143,7 +143,7 @@ huge 64 · giant 96`. Page gutter is `metrics.gutter` = **20**. Cards in a colum
 
 **Radius** — `xs 8 · sm 12 · md 16 · lg 22 · xl 28 · xxl 36 · full 999`. Radii nest: a surface's
 radius is bigger than anything inside it (outer ≈ inner + padding). Cards are `xl`, fields `lg`,
-icon tiles `sm`, buttons / chips / tab capsule / avatars `full`.
+icon tiles `sm`, buttons / chips / avatars `full`.
 
 **Elevation** — `theme.materials.shadow.{sm, md, lg}`, mode-aware (soft blue-tinted in light, deep
 black in dark):
@@ -152,7 +152,7 @@ black in dark):
 | ----- | ----- | --- |
 | `sm` | 6% · r10 · y4 | Chips, secondary buttons, round lenses |
 | `md` | 9% · r24 · y10 | Cards (default) |
-| `lg` | 16% · r40 · y18 | The tab capsule, the verdict, the hero card |
+| `lg` | 16% · r40 · y18 | The verdict, the hero card |
 | `button.glow` | 38% accent · r18 · y9 | The one primary button; a lit chip |
 
 Shadows go on the **outer** view and clipping on an **inner** one — one view can't both clip and cast
@@ -197,7 +197,7 @@ Five layers, bottom to top — each is a token, so the effect is tuned in one fi
 | Variant | Light fill | Dark fill | Blur | Use |
 | ------- | ---------- | --------- | ---- | --- |
 | `regular` | 58% white | 7.5% white | 48 / 40 | Round lenses, the identity card |
-| `thick` | 66% white | 12% white | 80 / 70 | The tab capsule, the composer |
+| `thick` | 66% white | 12% white | 80 / 70 | The composer |
 | `clear` | 32% white | 4% white | 26 / 24 | Over busy imagery |
 | `tinted` | 16% accent | 18% accent | 50 / 44 | The verdict — the one place glass is stained |
 
