@@ -23,11 +23,11 @@ import { useTheme } from '@/providers/ThemeProvider';
 import { useAuthStore } from '@/store/authStore';
 import { useSettingsStore } from '@/store/settingsStore';
 
-const PAD = 14;
-const BANNER = 172;
-const AVATAR = 108;
-const RING = 6;
-const RADIUS = 40;
+const PAD = 12;
+const BANNER = 138;
+const AVATAR = 88;
+const RING = 5;
+const RADIUS = 36;
 const THEMES = [
   { value: 'system', label: 'System', Icon: DeviceIcon },
   { value: 'light', label: 'Light', Icon: SunIcon },
@@ -106,8 +106,8 @@ function Stat({ icon: Icon, value, label, ink }) {
   return (
     <View style={styles.stat} accessible accessibilityLabel={`${value} ${label}`}>
       <View style={styles.statValue}>
-        <Icon size={22} color={ink.fg} />
-        <Text style={[theme.textStyles.display, { color: ink.fg }]}>{value}</Text>
+        <Icon size={20} color={ink.fg} />
+        <Text style={[theme.textStyles.title, { color: ink.fg }]}>{value}</Text>
       </View>
       <Text style={[theme.textStyles.body, { color: ink.muted }]}>{label}</Text>
     </View>
@@ -174,7 +174,7 @@ export function ProfileScreen({ onClose }) {
         hitSlop={0}
         style={[styles.small, { borderColor: ink.control, backgroundColor: full ? 'rgba(255,255,255,0.12)' : theme.colors.surface }]}
       >
-        <current.Icon size={22} color={full ? ink.fg : theme.colors.text} />
+        <current.Icon size={20} color={full ? ink.fg : theme.colors.text} />
       </PressableScale>
     </View>
   );
@@ -183,13 +183,13 @@ export function ProfileScreen({ onClose }) {
     <View style={[styles.avatarRing, { backgroundColor: ink.ring }]}>
       {full ? (
         <View style={[styles.avatar, { backgroundColor: gradient.ink === 'dark' ? '#FFFFFF' : '#F6F1E4' }]}>
-          <Text style={[theme.textStyles.display, { color: '#0E1220' }]}>{initials}</Text>
+          <Text style={[theme.textStyles.title, { color: '#0E1220' }]}>{initials}</Text>
         </View>
       ) : (
         <View style={styles.avatar}>
           <FluidGradient colors={gradient.colors} width={AVATAR} height={AVATAR} animate={false} />
           <View style={styles.initials}>
-            <Text style={[theme.textStyles.display, { color: gradient.ink === 'dark' ? '#1B2233' : '#FFFFFF' }]}>{initials}</Text>
+            <Text style={[theme.textStyles.title, { color: gradient.ink === 'dark' ? '#1B2233' : '#FFFFFF' }]}>{initials}</Text>
           </View>
         </View>
       )}
@@ -206,7 +206,7 @@ export function ProfileScreen({ onClose }) {
       ) : null}
 
       <View style={[styles.identity, full && { paddingTop: 14 }, !full && { paddingTop: AVATAR / 2 + RING + 8 }]}>
-        <Text numberOfLines={2} style={[theme.textStyles.display, { color: ink.fg }]}>
+        <Text numberOfLines={2} style={[theme.textStyles.title, { color: ink.fg }]}>
           {profile?.fullName ?? 'Account'}
         </Text>
         <Text numberOfLines={1} style={[theme.textStyles.body, { color: ink.muted }]}>
@@ -356,13 +356,13 @@ const styles = StyleSheet.create({
   },
   banner: {
     height: BANNER,
-    borderRadius: 28,
+    borderRadius: 26,
     overflow: 'hidden',
   },
   bannerControls: {
     position: 'absolute',
-    top: 14,
-    right: 14,
+    top: 12,
+    right: 12,
   },
   controls: {
     flexDirection: 'row',
@@ -370,24 +370,24 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   pill: {
-    height: 44,
-    paddingHorizontal: 20,
-    borderRadius: 22,
+    height: 40,
+    paddingHorizontal: 18,
+    borderRadius: 20,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },
   small: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },
   avatarSlot: {
     position: 'absolute',
-    left: PAD + 18,
+    left: PAD + 14,
     top: PAD + BANNER - AVATAR / 2 - RING,
   },
   avatarRing: {
@@ -426,13 +426,13 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(0,0,0,0.16)',
   },
   identity: {
-    gap: 6,
-    paddingBottom: 26,
+    gap: 4,
+    paddingBottom: 20,
   },
   stats: {
     flexDirection: 'row',
     borderTopWidth: StyleSheet.hairlineWidth,
-    paddingVertical: 28,
+    paddingVertical: 20,
   },
   stat: {
     flex: 1,
@@ -446,18 +446,18 @@ const styles = StyleSheet.create({
   },
   // The two buttons sit one above the other, each the full width of the card, so they are easy to see and hit.
   ctaRow: {
-    gap: 12,
+    gap: 10,
     paddingBottom: 6,
   },
   cta: {
-    height: 60,
-    borderRadius: 30,
+    height: 54,
+    borderRadius: 27,
     alignItems: 'center',
     justifyContent: 'center',
   },
   secondary: {
-    height: 60,
-    borderRadius: 30,
+    height: 54,
+    borderRadius: 27,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
