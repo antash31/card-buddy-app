@@ -1,7 +1,7 @@
 /* global test, expect */
 // #genai: The bar is shown on Cards and the four tools, and its curve is a parabola: highest in the
 // middle, level at the ends of the centreline, tilting symmetrically.
-import { BAR_RISE, BAR_THICKNESS, NAV_ITEMS, activeNavIndex, barGeometry, showsNavBar } from './navItems';
+import { BAR_RISE, BAR_THICKNESS, NAV_ITEMS, NOTCH_DEPTH, activeNavIndex, barGeometry, notchDent, showsNavBar } from './navItems';
 
 test('shows on Cards and the four tools only', () => {
   for (const path of ['/', '/wallet-audit', '/card-finder', '/credit-health', '/points-bank']) expect(showsNavBar(path)).toBe(true);
@@ -27,4 +27,29 @@ test('the middle is higher than the sides by the rise, and the tilt mirrors', ()
   expect(centre.angle).toBeCloseTo(0, 5);
   expect(right.x - left.x).toBeCloseTo(slot * 3, 5);
   expect(NAV_ITEMS).toHaveLength(4);
+});
+
+test('the top edge point is the centreline point pushed out along the normal', () => {
+  const { at } = barGeometry(350, 4);
+  const middle = at(1.5);
+  expect(middle.topY).toBeCloseTo(middle.y - BAR_THICKNESS / 2, 5);
+  const left = at(0);
+  expect(left.topX).toBeLessThan(left.x);
+});
+
+test('the notch is deepest at its centre, gone past its edge, and wide means shallow', () => {
+  expect(notchDent(0, 1, 1)).toBeCloseTo(NOTCH_DEPTH, 5);
+  expect(notchDent(40, 1, 1)).toBe(0);
+  expect(notchDent(10, 0, 1)).toBe(0);
+  expect(notchDent(40, 1, 2)).toBeGreaterThan(0);
+});
+
+test('the outline is closed, has both caps, and the notch changes it', () => {
+  const { barPath } = barGeometry(350, 4);
+  const plain = barPath(100, 0, 1);
+  const notched = barPath(100, 1, 1);
+  expect(plain.startsWith('M')).toBe(true);
+  expect(plain.endsWith('Z')).toBe(true);
+  expect(plain.match(/A/g)).toHaveLength(2);
+  expect(notched).not.toBe(plain);
 });
