@@ -42,16 +42,13 @@ beforeEach(() => {
   mockNest = settled([card]);
 });
 
-test('shows the title, the two header actions and the four tools', () => {
+test('shows the title and the two header actions', () => {
   wrap(<CardNestScreen />);
   expect(screen.getByText('Cards')).toBeTruthy();
   fireEvent.press(screen.getByLabelText('Account'));
   expect(mockPush).toHaveBeenCalledWith('/profile');
   fireEvent.press(screen.getByLabelText('Add a card'));
   expect(mockPush).toHaveBeenCalledWith('/add-card');
-  fireEvent.press(screen.getByLabelText('Card finder'));
-  expect(mockPush).toHaveBeenCalledWith('/card-finder');
-  for (const tool of ['Wallet audit', 'CIBIL Protector', 'Points bank']) expect(screen.getByLabelText(tool)).toBeTruthy();
 });
 
 test('opens a card on its own page', () => {
@@ -60,10 +57,18 @@ test('opens a card on its own page', () => {
   expect(mockPush).toHaveBeenCalledWith({ pathname: '/card-lab-card', params: { userCardId: 'u1' } });
 });
 
+test('with several cards, the front one opens and the next is offered by name', () => {
+  mockNest = settled([card, { ...card, userCardId: 'u2', cardId: 'c2', cardName: 'Magnus' }]);
+  wrap(<CardNestScreen />);
+  expect(screen.getByLabelText('Your cards, 1 of 2')).toBeTruthy();
+  expect(screen.getByLabelText('Magnus, Axis Bank. Bring to front')).toBeTruthy();
+  fireEvent.press(screen.getByLabelText('Atlas, Axis Bank. Opens details'));
+  expect(mockPush).toHaveBeenCalledWith({ pathname: '/card-lab-card', params: { userCardId: 'u1' } });
+});
+
 test('with no cards it offers one thing: add a card', () => {
   mockNest = settled([]);
   wrap(<CardNestScreen />);
-  expect(screen.queryByLabelText('Wallet audit')).toBeNull();
   fireEvent.press(screen.getByText('Add a card'));
   expect(mockPush).toHaveBeenCalledWith('/add-card');
 });

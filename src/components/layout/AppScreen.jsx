@@ -2,17 +2,19 @@
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useNavReserve } from '@/components/navigation/NavReserveContext';
 import { AmbientBackground } from '@/components/surfaces/AmbientBackground';
 import { useTheme } from '@/providers/ThemeProvider';
 
 export function AppScreen({ children, scroll = true, contentStyle, stickyFooter, refreshControl }) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
+  const navReserve = useNavReserve();
 
   const padding = {
     paddingTop: insets.top + theme.spacing.lg,
     paddingHorizontal: theme.metrics.gutter,
-    paddingBottom: insets.bottom + theme.spacing.xl,
+    paddingBottom: navReserve || insets.bottom + theme.spacing.xl,
   };
 
   // Soft cards need room to breathe: 20pt between them, a touch more than a typical list gap.

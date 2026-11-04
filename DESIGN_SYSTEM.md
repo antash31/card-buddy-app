@@ -295,8 +295,21 @@ a feature.
 | `PressableScale`, `Reveal` | Press-down spring; short entrance slide + fade |
 | `Skeleton`, `ScreenSkeleton`, `WalletSkeleton` | Placeholders in the shape of what is loading (a breathing ink wash, all blocks in step). Used instead of a spinner for every screen-level load; reduced motion holds them still |
 
-### Navigation
-There is no navigation bar. Cards is home; the account and Add are two icons in its header; everything else is a push, and back is the system gesture.
+### Navigation — `navigation/NavBar`
+A band bent into an arch (highest in the middle, rounded ends), drawn as one thick round-capped stroke along
+a parabola, with a soft cast shadow made of fainter, wider copies. The four tools — Audit, Finder, Credit,
+Points — sit on its centreline and tilt to follow it. The active tool is a single blue **lens** that slides
+along the arch and tilts with it (`springs.liquid`); position, height and angle come from the same
+parabola as the band (`barGeometry`). Labels are always visible. The bar shows on Cards and the four tools
+only; `NavReserveContext` tells `AppScreen` how much bottom room to leave. From Cards a tool is pushed,
+between tools it replaces, so back always means Cards.
+
+### Card row — `card-nest/WalletStack`
+Cards in a horizontally snapping row, the centre one in front and its neighbours turned toward it
+(perspective `rotateY`, scale, height and brightness are functions of the scroll position, not of taps).
+A neighbour shows about a third of itself, so it is a target and a hint; tap it to glide there, tap the
+centre card to open it. The card's name crossfades and the dots stretch with the scroll; past eight cards
+the dots become a count.
 
 ### Brand — `brand/`
 `BrandMark` (lit blue card in front of a glass plate + wordmark), `CardArt`.

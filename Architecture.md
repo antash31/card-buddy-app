@@ -40,7 +40,7 @@ without adding a check.
 ```
 app/(auth)/        welcome, sign-in, sign-up, forgot-password, verify-email
 app/onboarding/    identity, financial snapshot, optional cards, optimization goal
-app/(app)/         signed-in area — a Stack with no navigation bar: index (Cards) is home; every other screen is one push away
+app/(app)/         signed-in area — a Stack: index (Cards) is home; a curved four-tool bar shows on Cards and the four tool screens only
 ```
 
 `useAuthGate` (mounted once in the root layout) owns every redirect:

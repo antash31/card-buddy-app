@@ -1,6 +1,6 @@
 // #genai: Hand-rolled SVG icons — a handful of 24px glyphs, drawn on a shared grid so stroke
 // weight and optical size stay consistent without pulling in an icon library.
-import Svg, { Circle, Line, Path, Polyline, Rect } from 'react-native-svg';
+import Svg, { Circle, Ellipse, Line, Path, Polyline, Rect } from 'react-native-svg';
 
 // A 1.8 stroke with round caps and joins: heavy enough to sit comfortably beside Manrope's
 // semibold labels and to survive on a translucent glass ground, soft enough to match the
@@ -174,3 +174,35 @@ export function ArrowRightIcon(props) {
   );
 }
 
+/** Audit — a clipboard with a tick and two lines. */
+export function AuditIcon(props) {
+  return (
+    <Glyph {...props}>
+      <Rect x="5" y="4.5" width="14" height="16.5" rx="2.5" />
+      <Path d="M9 4.5V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v.5" />
+      <Polyline points="8.8 11.5 10.6 13.3 14.2 9.7" />
+      <Line x1="9" y1="17" x2="15" y2="17" />
+    </Glyph>
+  );
+}
+
+/** Credit health — a shield with a tick. */
+export function ShieldIcon(props) {
+  return (
+    <Glyph {...props}>
+      <Path d="M12 3 5 5.8v5.4c0 4.4 2.9 8.2 7 9.8 4.1-1.6 7-5.4 7-9.8V5.8L12 3Z" />
+      <Polyline points="8.8 12 11 14.2 15.4 9.8" />
+    </Glyph>
+  );
+}
+
+/** Points bank — a stack of coins. */
+export function CoinsIcon(props) {
+  return (
+    <Glyph {...props}>
+      <Ellipse cx="12" cy="6.5" rx="7" ry="3" />
+      <Path d="M5 6.5v5c0 1.66 3.13 3 7 3s7-1.34 7-3v-5" />
+      <Path d="M5 11.5v5c0 1.66 3.13 3 7 3s7-1.34 7-3v-5" />
+    </Glyph>
+  );
+}

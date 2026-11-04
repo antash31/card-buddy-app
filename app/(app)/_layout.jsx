@@ -1,7 +1,11 @@
-// #genai: Authenticated area — no navigation bar. Cards is home; every other screen is one push away
-// and back is the system gesture.
-import { Stack } from 'expo-router';
+// #genai: Authenticated area. A Stack, with one curved bar over it on Cards and the four tools it
+// leads to. Everywhere else there is no bar and back is the system gesture.
+import { Stack, usePathname } from 'expo-router';
+import { StyleSheet, View } from 'react-native';
 
+import { NavBar } from '@/components/navigation/NavBar';
+import { NavReserveContext } from '@/components/navigation/NavReserveContext';
+import { BAR_RESERVE, showsNavBar } from '@/components/navigation/navItems';
 import { ReminderSync } from '@/features/credit-health/components/ReminderSync';
 import { useTheme } from '@/providers/ThemeProvider';
 
@@ -9,16 +13,26 @@ export const unstable_settings = { initialRouteName: 'index' };
 
 export default function AppLayout() {
   const theme = useTheme();
+  const visible = showsNavBar(usePathname());
 
   return (
-    <>
-      <ReminderSync />
-      <Stack
-        screenOptions={{
-          headerShown: false,
-          contentStyle: { backgroundColor: theme.colors.background },
-        }}
-      />
-    </>
+    <NavReserveContext.Provider value={visible ? BAR_RESERVE : 0}>
+      <View style={styles.root}>
+        <ReminderSync />
+        <Stack
+          screenOptions={{
+            headerShown: false,
+            contentStyle: { backgroundColor: theme.colors.background },
+          }}
+        />
+        {visible ? <NavBar /> : null}
+      </View>
+    </NavReserveContext.Provider>
   );
 }
+
+const styles = StyleSheet.create({
+  root: {
+    flex: 1,
+  },
+});
