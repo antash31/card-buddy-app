@@ -74,27 +74,6 @@ export function overallText(overall, cardsTotal) {
     : where;
 }
 
-/** One line for the Card Nest doorway. */
-export function entrySummary(health) {
-  const idle = 'Keep every card under 30% of its limit.';
-  if (!health) return idle;
-
-  const { overall, cards } = health;
-  if (cards.length > 0 && cards.every((card) => card.status === 'setup_needed')) {
-    return 'Add your limits to see how much of each card is safe to use.';
-  }
-  if (!overall) return 'Add statement dates to track each cycle.';
-
-  const over = cards.filter((card) => card.status === 'above').length;
-  if (over > 0) return `${over} ${over === 1 ? 'card is' : 'cards are'} over 30% this cycle.`;
-
-  const soonest = cards
-    .filter((card) => card.cycle)
-    .reduce((best, card) => (best === null || card.cycle.daysToStatement < best ? card.cycle.daysToStatement : best), null);
-  const next = soonest === null ? '' : ` · next statement ${daysPhrase(soonest)}`;
-  return `${formatPct(overall.utilisationPct)} of your limits in use${next}.`;
-}
-
 // ---- the form ---------------------------------------------------------------------------------
 
 /** What the form starts with: the saved values, as the strings a text field holds. */

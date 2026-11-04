@@ -22,11 +22,7 @@ export default function OnboardingCards() {
     <AddCardScreen
       mode="onboarding"
       beforeHeader={<OnboardingProgress step={3} />}
-      header={{
-        eyebrow: 'Card Nest',
-        title: 'Add your cards',
-        description: 'So Card Buddy works from the cards you actually carry.',
-      }}
+      header={{ title: 'Add your cards' }}
       footer={({ hasCards }) => (
         <View style={{ gap: theme.spacing.md }}>
           {hasCards ? (

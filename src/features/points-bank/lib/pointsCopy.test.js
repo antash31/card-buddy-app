@@ -1,7 +1,6 @@
 /* global test, expect */
 import {
   destinationLabel,
-  entrySummary,
   formatBalance,
   freshness,
   humanizeCode,
@@ -152,15 +151,6 @@ test('the headline totals are honest about what was left out', () => {
   expect(summaryText({ cardsWithBalance: 3, valuedCards: 3, defaultCards: 2, atDefault: 5500 })).toBe('');
   expect(summaryText({ cardsWithBalance: 3, valuedCards: 2, defaultCards: 2, atDefault: 5500 })).toContain('1 balance has no published value yet and is left out.');
   expect(summaryText({ cardsWithBalance: 4, valuedCards: 2, defaultCards: 2, atDefault: 100 })).toContain('2 balances have no published value yet and are left out.');
-});
-
-test('the Card Nest doorway summarises the bank in one line', () => {
-  expect(entrySummary(null)).toBe('See what your points are worth.');
-  expect(entrySummary({ cards: [{ status: 'no_routes' }], totals: { cardsWithBalance: 0 } })).toContain('No redemption data');
-  expect(entrySummary({ cards: [{ status: 'ok' }], totals: { cardsWithBalance: 0 } })).toContain('Enter your balances');
-  expect(entrySummary({ cards: [{ status: 'unvalued' }], totals: { cardsWithBalance: 1, valuedCards: 0 } })).toContain('no published value');
-  expect(entrySummary({ cards: [{ status: 'ok' }], totals: { cardsWithBalance: 2, valuedCards: 1, atBest: 14500 } })).toBe('Worth up to Rs.14,500 across 1 card.');
-  expect(entrySummary({ cards: [{ status: 'ok' }], totals: { cardsWithBalance: 2, valuedCards: 2, atBest: 14500 } })).toBe('Worth up to Rs.14,500 across 2 cards.');
 });
 
 test('the balance field starts from the saved value', () => {

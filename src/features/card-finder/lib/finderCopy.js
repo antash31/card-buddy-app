@@ -108,11 +108,6 @@ export function planCaption(step) {
   return step === 1 ? 'Best first card' : 'With the cards above';
 }
 
-/** The Card Nest row's one line. Never locked: without an audit, Card Finder asks its own questions. */
-export function entrySubtitle(auditDone) {
-  return auditDone ? 'Which card to get next, on your spend.' : 'Answer a few questions to find your next card.';
-}
-
 /** The onboarding goal values (DB-exact), shortened for chips. `null` is "no preference". */
 export const GOAL_OPTIONS = [
   { value: 'Cashback / Statement Credit', label: 'Cashback' },

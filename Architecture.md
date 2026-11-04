@@ -40,7 +40,7 @@ without adding a check.
 ```
 app/(auth)/        welcome, sign-in, sign-up, forgot-password, verify-email
 app/onboarding/    identity, financial snapshot, optional cards, optimization goal
-app/(app)/         signed-in area — Tabs: index (Card Nest), add-card, profile (SwipeMax + Ask chat parked on `archive/swipemax`)
+app/(app)/         signed-in area — a Stack with no navigation bar: index (Cards) is home; every other screen is one push away
 ```
 
 `useAuthGate` (mounted once in the root layout) owns every redirect:
@@ -117,14 +117,12 @@ The components built on all this:
 | `components/motion/` | `PressableScale`, `Reveal` |
 | `components/surfaces/` | `AmbientBackground`, `Surface`, `Glass`, `Rule`, `SurfaceContext` |
 | `components/layout/` | `AppScreen`, `AuthLayout`, `ScreenHeader`, `SectionLabel`, `BootSplash`, `Screen` |
-| `components/navigation/` | `TabBar` (floating glass capsule with a spring-driven lens) |
 | `components/forms/` | `TextField`, `PasswordStrength`, `FieldError`, `FormBanner` |
-| `components/actions/` | `PrimaryButton`, `SecondaryButton`, `SocialButton`, `TextLink`, `IconButton`, `Chip` |
-| `components/brand/` | `BrandMark`, `CardArt`, `CardStack`, `cardTone` (pure helpers, unit-tested) |
+| `components/actions/` | `PrimaryButton`, `SecondaryButton`, `TextLink`, `IconButton`, `Chip` |
+| `components/brand/` | `BrandMark`, `CardArt`, `cardTone` (pure helpers, unit-tested) |
 | `components/icons/` | Inline SVG glyphs on a 1.8-stroke grid (no icon dependency) |
 
-`ScreenHeader` is the repeated motif — blue eyebrow, heavy title, optional description, one header
-action. Grouped content is a column of `Surface` cards, labelled by `SectionLabel`.
+`ScreenHeader` is the repeated motif — a heavy title and at most one header action. Grouped content is a column of `Surface` cards, labelled by `SectionLabel`.
 
 Motion rules worth preserving: feedback fires on press-*down*, springs (never fixed durations)
 so animations can be interrupted and reversed, critical damping unless the user's gesture

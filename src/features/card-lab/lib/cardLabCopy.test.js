@@ -5,9 +5,7 @@ import {
   cardView,
   costView,
   dateLines,
-  entrySummary,
   fallbackLines,
-  listSummary,
   missingNote,
 } from './cardLabCopy';
 
@@ -86,7 +84,6 @@ function everyComposedLine() {
   const view = cardView(card({ lounges: [item({ kind: 'lounge', lines: null })], prizes: [item({ kind: 'prize', lines: null })] }));
   lines.push(...view.sections.map((section) => section.intro).filter(Boolean));
   lines.push(...[view.cost, ...view.sections.flatMap((section) => section.items)].flatMap((each) => each.terms.map((term) => term.text)));
-  lines.push(entrySummary(null), entrySummary({ cards: [] }), entrySummary({ cards: [card()] }), entrySummary({ cards: [card(), card()] }));
   return lines.filter(Boolean);
 }
 
@@ -196,15 +193,3 @@ describe('the card page', () => {
   });
 });
 
-describe('summaries', () => {
-  test('a list row says the price and how many prizes and free things', () => {
-    expect(listSummary(card({ prizes: [item(), item()], lounges: [item()], extras: [item()] }))).toBe('Rs.2,950 a year · 2 prizes · 2 free things');
-    expect(listSummary(card({ cost: cost({ yearly: 0, yearlyWithTax: 0 }), extras: [item()] }))).toBe('Free to keep · 1 free thing');
-    expect(listSummary(card({ cost: cost({ known: false, yearly: null, yearlyWithTax: null }) }))).toBe('Price not known');
-  });
-
-  test('the Card Nest row counts the cards', () => {
-    expect(entrySummary({ cards: [card(), card(), card()] })).toBe('See what your 3 cards cost and give you.');
-    expect(entrySummary({ cards: [] })).toBe('Add a card to see what it gives you.');
-  });
-});

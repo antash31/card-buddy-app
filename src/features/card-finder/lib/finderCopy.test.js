@@ -3,7 +3,6 @@
 import {
   basisText,
   earnsOnText,
-  entrySubtitle,
   feeText,
   feeUnknownText,
   gainText,
@@ -101,10 +100,8 @@ test('cards that cannot be ranked say why', () => {
   expect(feeUnknownText({ gainBeforeOwnFee: 32300 })).toBe('+Rs.32,300 a year before its annual fee, which is not in our data yet.');
 });
 
-test('the empty plan and the Card Nest row read correctly', () => {
+test('the empty plan reads correctly', () => {
   expect(noPlanText(1500)).toContain('Rs.1,500 a year');
-  expect(entrySubtitle(true)).toBe('Which card to get next, on your spend.');
-  expect(entrySubtitle(false)).toBe('Answer a few questions to find your next card.');
 });
 
 test('the form starts from the audit and the sign-up goal, or from nothing', () => {

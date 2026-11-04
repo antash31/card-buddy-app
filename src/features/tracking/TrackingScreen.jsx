@@ -50,7 +50,7 @@ export default function TrackingScreen() {
   const muted = theme.colors.textMuted;
   return <AppScreen refreshControl={<RefreshControl refreshing={query.isRefetching} onRefresh={refresh} />}>
     <IconButton accessibilityLabel="Back to profile" icon={ArrowLeftIcon} onPress={() => router.push('/profile')} style={{ alignSelf: 'flex-start' }} />
-    <ScreenHeader eyebrow="Your transaction ledger" title="Transaction tracking" titleLines={2} description="Bring bank alerts into your Card Nest. You decide which sources to connect." />
+    <ScreenHeader title="Transaction tracking" titleLines={2} />
     {message ? <FormBanner message={message} /> : null}
     {query.error ? <View style={{ gap: 8 }}><FormBanner message="Could not load connected accounts." /><SecondaryButton label="Retry accounts" onPress={refresh} /></View> : null}
     <SecondaryButton label="Open review inbox" onPress={() => router.push('/transaction-review')} />

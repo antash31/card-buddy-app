@@ -21,11 +21,3 @@ export const supabase = createClient(env.supabaseUrl || 'https://placeholder.sup
   },
 });
 
-/** Lightweight connectivity check against Supabase Auth (anon key). */
-export async function pingSupabase() {
-  const { error } = await supabase.auth.getSession();
-  if (error) {
-    return { ok: false, message: error.message };
-  }
-  return { ok: true, message: 'reachable', url: env.supabaseUrl };
-}

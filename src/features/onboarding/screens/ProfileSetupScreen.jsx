@@ -88,9 +88,7 @@ export function ProfileSetupScreen() {
       <OnboardingProgress step={1} />
 
       <ScreenHeader
-        eyebrow="Identity"
         title="The essentials"
-        description="A few facts to keep recommendations relevant to you and the Indian card market."
       />
 
       <Reveal delay={stagger(4)}>

@@ -37,15 +37,6 @@ export const timings = {
 };
 
 /**
- * Projects where a flick would come to rest, matching iOS scroll deceleration.
- * Apple ships this exponential-decay form — not the textbook v^2/(2a).
- */
-export function projectMomentum(velocity, decelerationRate = 0.998) {
-  'worklet';
-  return ((velocity / 1000) * decelerationRate) / (1 - decelerationRate);
-}
-
-/**
  * Progressive resistance past a boundary. A hard stop reads as "frozen"; easing the
  * overshoot reads as "responsive, but there is nothing more here".
  */

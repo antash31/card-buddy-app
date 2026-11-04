@@ -194,18 +194,12 @@ export const shadow = {
   },
 };
 
-/** Control heights, tab bar geometry and the like — shared so screens can reserve exact space. */
+/** Control heights and the like — shared so screens can reserve exact space. */
 export const metrics = {
   fieldHeight: 60,
   buttonHeight: 56,
   /** Round icon buttons: back, add, send. */
   iconButton: 44,
-  /** The floating tab capsule's own height. */
-  tabBarHeight: 66,
-  /** Gap between the capsule and the bottom safe-area edge. */
-  tabBarGap: 10,
-  /** Room a scrolling screen must leave under its content so the last row clears the capsule. */
-  tabBarReserve: 66 + 10 + 24,
   /** Horizontal page margin. */
   gutter: 20,
 };

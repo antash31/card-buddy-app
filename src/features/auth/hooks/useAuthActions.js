@@ -35,10 +35,6 @@ export function useSignUp() {
   return useSessionMutation(authApi.signUp);
 }
 
-export function useOAuthSignIn() {
-  return useSessionMutation(authApi.signInWithProvider);
-}
-
 export function useSignOut() {
   const signedOut = useAuthStore((state) => state.signedOut);
   const queryClient = useQueryClient();

@@ -1,9 +1,8 @@
 // #genai: Segmented pill progress for the four onboarding pages.
 //
-// Four soft pills rather than a hairline: completed segments are the glowing accent, the rest are
-// recessed. The step number is spelled out in the eyebrow too — a bar alone says "some progress",
-// not "step 2 of 4", and it is invisible to a screen reader without the label below.
-import { StyleSheet, Text, View } from 'react-native';
+// Four soft pills: completed segments are the accent, the rest are recessed. The step is spoken by
+// the accessibility label.
+import { StyleSheet, View } from 'react-native';
 
 import { useTheme } from '@/providers/ThemeProvider';
 
@@ -17,13 +16,6 @@ export function OnboardingProgress({ step }) {
       accessibilityValue={{ min: 1, max: 4, now: step }}
       style={{ gap: theme.spacing.md }}
     >
-      <View style={styles.labels}>
-        <Text style={[theme.textStyles.micro, { color: theme.colors.primary }]}>
-          Step {String(step).padStart(2, '0')}
-        </Text>
-        <Text style={[theme.textStyles.micro, { color: theme.colors.textMuted }]}>of 04</Text>
-      </View>
-
       <View style={[styles.track, { gap: theme.spacing.xs + 2 }]}>
         {[1, 2, 3, 4].map((segment) => {
           const done = segment <= step;

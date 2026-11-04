@@ -40,9 +40,7 @@ export function OptimizationGoalScreen() {
       <OnboardingProgress step={4} />
 
       <ScreenHeader
-        eyebrow="Optimization goal"
         title="What should win?"
-        description="Choose the outcome Card Buddy should favour when two cards are otherwise close."
       />
 
       <Reveal delay={stagger(4)}>

@@ -42,9 +42,7 @@ export function ForgotPasswordScreen() {
   return (
     <AuthLayout showBack>
       <ScreenHeader
-        eyebrow="Password"
         title="Reset your password"
-        description="Enter the email you signed up with and we'll send a link to choose a new one."
       />
 
       <Reveal delay={stagger(4)}>

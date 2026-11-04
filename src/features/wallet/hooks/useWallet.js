@@ -7,17 +7,10 @@ import * as walletApi from '../api/walletApi';
 
 export const walletKeys = {
   all: ['wallet'],
-  status: ['wallet', 'status'],
   audit: ['wallet', 'audit'],
-  categorisation: ['wallet', 'categorisation'],
 };
 
-/** Cheap: whether the audit has been done. Safe to read on every visit to the Card Nest. */
-export function useWalletStatus() {
-  return useQuery({ queryKey: walletKeys.status, queryFn: walletApi.fetchWalletStatus });
-}
-
-// The audit and the map are functions of the user's *current* cards and the catalog, so they are
+// The audit is a function of the user's *current* cards and the catalog, so it is
 // recomputed whenever the screen opens rather than trusted from a cache that predates an added card.
 //
 // "Opens" needs two triggers: `refetchOnMount` for the first visit, and focus (`useRefetchOnFocus`)
@@ -30,12 +23,6 @@ export function useAudit() {
   return query;
 }
 
-export function useCategorisation() {
-  const query = useQuery({ queryKey: walletKeys.categorisation, queryFn: walletApi.fetchCategorisation, ...ALWAYS_FRESH });
-  useRefetchOnFocus(query);
-  return query;
-}
-
 export function useSaveAudit() {
   const queryClient = useQueryClient();
 
@@ -44,8 +31,6 @@ export function useSaveAudit() {
     onSuccess: (data) => {
       // The response is the fresh audit state, so the results can render without a second round trip.
       queryClient.setQueryData(walletKeys.audit, data);
-      queryClient.invalidateQueries({ queryKey: walletKeys.status });
-      queryClient.invalidateQueries({ queryKey: walletKeys.categorisation });
       haptics.success();
     },
     onError: () => haptics.error(),
@@ -60,7 +45,6 @@ export function useAnswerFact() {
     mutationFn: walletApi.answerFact,
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: walletKeys.audit });
-      await queryClient.invalidateQueries({ queryKey: walletKeys.categorisation });
       haptics.success();
     },
     onError: () => haptics.error(),

@@ -120,7 +120,7 @@ export function WalletAuditScreen() {
     return (
       <AppScreen>
         <BackButton />
-        <ScreenHeader eyebrow="Wallet audit" title="Add your cards first" description="The audit tests the cards you actually hold. Add them to your Card Nest, then come back." />
+        <ScreenHeader title="Add your cards first" />
         <PrimaryButton label="Find your first card" trailingIcon={ArrowRightIcon} onPress={() => router.replace('/add-card')} />
       </AppScreen>
     );
@@ -129,15 +129,12 @@ export function WalletAuditScreen() {
   // ---- results --------------------------------------------------------------------------------
   if (mode === 'results' && audit.data.report) {
     const { report } = audit.data;
-    const scored = report.cards.filter((card) => card.status === 'ok');
 
     return (
       <AppScreen key="results">
         <BackButton />
         <ScreenHeader
-          eyebrow="Wallet audit"
           title="Your wallet, audited"
-          description={`Based on ${formatRupeesWhole(report.summary.monthlyTotal)} of monthly spend across ${scored.length} ${scored.length === 1 ? 'card' : 'cards'}.`}
         />
 
         {answer.error ? <FormBanner message={answer.error.message} /> : null}
@@ -199,11 +196,6 @@ export function WalletAuditScreen() {
         </View>
 
         <View style={{ gap: theme.spacing.md }}>
-          <PrimaryButton
-            label="See wallet categorisation"
-            trailingIcon={ArrowRightIcon}
-            onPress={() => router.push('/wallet-categories')}
-          />
           <SecondaryButton label="Change my spend" onPress={() => setMode('form')} />
         </View>
       </AppScreen>
@@ -217,9 +209,7 @@ export function WalletAuditScreen() {
     <AppScreen key="form">
       <BackButton />
       <ScreenHeader
-        eyebrow="Wallet audit"
         title="Audit your wallet"
-        description="Tell us roughly what you spend each month. We will test your cards against it and say which to keep, close or add."
       />
 
       {save.error ? <FormBanner message={save.error.message} /> : null}

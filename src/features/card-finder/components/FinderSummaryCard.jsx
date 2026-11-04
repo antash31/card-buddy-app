@@ -5,7 +5,6 @@
 import { Text } from 'react-native';
 
 import { Surface } from '@/components/surfaces/Surface';
-import { useCountUp } from '@/hooks/useCountUp';
 import { formatRupeesWhole } from '@/lib/money';
 import { useTheme } from '@/providers/ThemeProvider';
 
@@ -15,8 +14,8 @@ export function FinderSummaryCard({ report }) {
   const theme = useTheme();
   const { wallet, plan } = report;
   const hasPlan = plan.steps.length > 0;
-  const annualNet = useCountUp(wallet?.annualNet);
-  const netAfter = useCountUp(plan.walletNetAfter);
+  const annualNet = wallet?.annualNet;
+  const netAfter = plan.walletNetAfter;
   const cardsWord = plan.steps.length === 1 ? 'the card below' : `the ${plan.steps.length} cards below`;
 
   const notCounted =

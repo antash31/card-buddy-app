@@ -55,9 +55,7 @@ export function FinancialSnapshotScreen() {
       <OnboardingProgress step={2} />
 
       <ScreenHeader
-        eyebrow="Financial snapshot"
         title="Your spending range"
-        description="Ranges are enough. Card Buddy never needs an exact salary or monthly total."
       />
 
       <Reveal delay={stagger(4)}>

@@ -101,9 +101,7 @@ export function CreditHealthScreen() {
       <AppScreen>
         <BackButton />
         <ScreenHeader
-          eyebrow="CIBIL Protector"
           title="Stay under 30%"
-          description="Add your cards first. Then add each one’s limit and statement date and Card Buddy will show how much of it is safe to use."
         />
         <PrimaryButton label="Find your first card" trailingIcon={ArrowRightIcon} onPress={() => router.replace('/add-card')} />
       </AppScreen>
@@ -114,9 +112,7 @@ export function CreditHealthScreen() {
     <AppScreen>
       <BackButton />
       <ScreenHeader
-        eyebrow="CIBIL Protector"
         title="Stay under 30%"
-        description="Keep the balance each card reports under 30% of its limit. Add a limit and a statement date for each card and Card Buddy tracks the cycle for you."
       />
 
       {health.error ? <FormBanner message={health.error.message} /> : null}

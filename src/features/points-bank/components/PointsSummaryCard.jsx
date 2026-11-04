@@ -7,7 +7,6 @@
 import { Text, View } from 'react-native';
 
 import { Surface } from '@/components/surfaces/Surface';
-import { useCountUp } from '@/hooks/useCountUp';
 import { formatRupeesWhole } from '@/lib/money';
 import { useTheme } from '@/providers/ThemeProvider';
 
@@ -16,7 +15,7 @@ import { summaryText } from '../lib/pointsCopy';
 export function PointsSummaryCard({ totals }) {
   const theme = useTheme();
   const hasValue = totals.valuedCards > 0;
-  const atBest = useCountUp(totals.atBest);
+  const atBest = totals.atBest;
 
   return (
     <Surface tone="glassTinted" shadow="lg" contentStyle={{ gap: theme.spacing.sm }}>

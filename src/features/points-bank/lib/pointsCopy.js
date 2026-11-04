@@ -137,16 +137,6 @@ export function unvaluedText(card) {
   return null;
 }
 
-/** One line for the Card Nest doorway. */
-export function entrySummary(bank) {
-  if (!bank) return 'See what your points are worth.';
-  const { totals } = bank;
-  if (bank.cards.length > 0 && bank.cards.every((card) => card.status === 'no_routes')) return 'No redemption data for your cards yet.';
-  if (totals.cardsWithBalance === 0) return 'Enter your balances to see what your points are worth.';
-  if (totals.valuedCards === 0) return 'Your balances have no published value yet.';
-  return `Worth up to ${formatRupeesWhole(totals.atBest)} across ${totals.valuedCards} ${totals.valuedCards === 1 ? 'card' : 'cards'}.`;
-}
-
 // ---- the balance field -------------------------------------------------------------------------
 
 /** What the field starts with: the saved balance as the string a text field holds. */

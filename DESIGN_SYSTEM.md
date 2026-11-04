@@ -50,14 +50,14 @@ component (the one exception is decorative illustration, e.g. the lime scribble 
 | In the reference | In Lumen |
 | ---------------- | -------- |
 | Pale grey-blue page with soft colour bleeding in | `AmbientBackground` |
-| Big black headline, tiny blue eyebrow | `ScreenHeader` (eyebrow in `primary`, title `display`) |
+| Big black headline | `ScreenHeader` (title `display`; no eyebrow, no description) |
 | Lime scribble under "people" | `Scribble` on Welcome (decoration only) |
 | "BLOG 124 / + CREATE", "LAST ACTIONS 1" | `SectionLabel` (muted caps label, blue count, blue action) |
 | White rounded cards with soft shadow | `Surface tone="raised"` |
 | Cream "balance" / "subscriptions" tiles | `Surface tone="inset"` / the `inset` material |
 | Round glass icon buttons (back, bag, bell) | `IconButton variant="glass"` |
 | Blue square arrow button | `IconButton variant="solid"`, `PrimaryButton` |
-| Stacked bright cards, glass band with number | `CardArt`, `WalletStack`, `CardStack` |
+| Stacked bright cards, glass band with number | `CardArt`, `WalletStack` |
 | Icon tiles (Sketch, Spotify) | the tinted rounded-square tile in `TextField`, `ProfileScreen` rows |
 | "Refund" pill, "Week" selector | `Chip` |
 | iOS-style toggle with blue knob | `Switch` with `theme.colors.primary` track |
@@ -176,9 +176,8 @@ and drops translation and scale. Never animate a `TextInput` to `opacity: 0` on 
 
 ### 2.5 Layout metrics
 
-`theme.metrics`: `fieldHeight 60 · buttonHeight 56 · iconButton 44 · tabBarHeight 66 · tabBarGap 10 ·
-tabBarReserve 100 · gutter 20`. Scrolling screens use `AppScreen`, which already reserves
-`insets.bottom + tabBarReserve` so the last card clears the floating capsule.
+`theme.metrics`: `fieldHeight 60 · buttonHeight 56 · iconButton 44 · gutter 20`. Scrolling screens use
+`AppScreen`, which pads the bottom by `insets.bottom + spacing.xl`. There is no tab bar.
 
 ---
 
@@ -267,11 +266,10 @@ a feature.
 | --------- | ----- | ----- |
 | `PrimaryButton` | `label, onPress, loading, disabled, icon, trailingIcon, style` | Full pill, lit gradient, specular rim, glow. **One per screen** |
 | `SecondaryButton` | `label, onPress, variant ('outline'\|'ghost'), tone ('default'\|'danger'), icon, loading, disabled` | Soft white pill. Solid, not glass — Tracking has a dozen |
-| `SocialButton` | `provider ('google'\|'apple')` | Neutral pill; the logo is the only colour |
 | `TextLink` | `label, onPress, tone, align, underline` | Blue semibold; pass `underline` mid-sentence |
 | `IconButton` | `icon, onPress, accessibilityLabel, variant ('glass'\|'solid'\|'plain'), size, iconSize, disabled, haptic` | 44pt round. `glass` = lens, `solid` = lit accent |
 | `Chip` | `label, selected, onPress, icon, showCheck, disabled, accessibilityRole` | Selectable pill; selected = accent fill + glow, unselected = soft white |
-| `ToolRow` | `icon, title, subtitle, locked, badge, onPress` | Icon tile + title + one status line + chevron/lock. Group rows in one `Surface padded={false}` with a `Rule` inset by `TOOL_ROW_TILE + spacing`. `badge` ("Next") is an accent pill before the chevron for the row the Card Nest guide points at |
+| `ToolRow` | `title, onPress` | A title and a chevron. Group rows in one `Surface padded={false}` with a `Rule` between them |
 
 ### Forms — `forms/`
 | Component | Notes |
@@ -285,37 +283,28 @@ a feature.
 ### Layout — `layout/`
 | Component | Notes |
 | --------- | ----- |
-| `AppScreen` | Signed-in shell: ambient canvas, safe-area, 20pt card gap, clears the tab capsule. `scroll, contentStyle, stickyFooter, refreshControl` |
+| `AppScreen` | Signed-in shell: ambient canvas, safe-area, 20pt card gap, `scroll, contentStyle, stickyFooter, refreshControl` |
 | `AuthLayout` | Signed-out / onboarding shell with an optional glass back lens. `showBack, onBack, footer, contentStyle` |
-| `ScreenHeader` | Eyebrow (blue caps) → title (`display`) → description. `trailing` takes the header action (an `IconButton`). No closing rule |
+| `ScreenHeader` | Title (`display`). `trailing` takes the header actions (`IconButton`s). Nothing else |
 | `SectionLabel` | `label, count, action, onAction, actionIcon` — muted caps label, blue count, blue action |
 | `BootSplash`, `Screen` | Launch hold; legacy wrapper for starter screens |
 
-### Motion — `motion/`, `hooks/useCountUp`
+### Motion — `motion/`
 | Piece | Notes |
 | ----- | ----- |
 | `PressableScale`, `Reveal` | Press-down spring; short entrance slide + fade |
 | `Skeleton`, `ScreenSkeleton`, `WalletSkeleton` | Placeholders in the shape of what is loading (a breathing ink wash, all blocks in step). Used instead of a spinner for every screen-level load; reduced motion holds them still |
-| `useCountUp(value)` | Rolls a headline figure to its value (650 ms, ease-out) and from the old value to a new one after an edit. Only for the one `figure` per screen, never a figure a slider drives. Off under reduced motion and in tests |
 
-### Navigation — `navigation/TabBar`
-A floating **glass capsule** (`Glass variant="thick"`, 66pt, radius = half height) inset by the gutter
-and hovering above the home indicator. One shared **lens** (a `primarySubtle` pill) springs
-(`springs.liquid`) behind the active tab; it is positioned from a single `onLayout` measurement so it
-cannot desync from real item widths. Labels are always visible. Selection is carried by the lens, the
-accent colour **and** a heavier label — never colour alone. Non-tab routes keep their parent lit:
-Tracking / Review → Profile, Card details and the Card Nest tools → Nest.
+### Navigation
+There is no navigation bar. Cards is home; the account and Add are two icons in its header; everything else is a push, and back is the system gesture.
 
 ### Brand — `brand/`
-`BrandMark` (lit blue card in front of a glass plate + wordmark), `CardArt`, `CardStack` (the welcome
-hero: three cards, the front one draggable with rubber-banding and velocity hand-off).
+`BrandMark` (lit blue card in front of a glass plate + wordmark), `CardArt`.
 
 ### Feature compounds
 | Component | Where | Pattern |
 | --------- | ----- | ------- |
-| `NextStepCard` | card-nest | The Card Nest guide: a `glass` card with a four-part set-up track (springs as steps finish), the next step's icon, title and one line, the screen's one `PrimaryButton`, and "Not now" (this session only). Order and copy in `card-nest/lib/guide.js`: cards → audit → limits → points; then "Your wallet is set up" pointing at categorisation |
 | `WalletStack` | card-nest | Selected card in front, two peeking above; cards **spring** to new slots on selection. Tap front → details, tap peeking → bring forward |
-| `NestCardRow` | card-nest | Raised card: art thumb + identity + "Transactions & details" pill + `Remove`; two-step inline remove. Selected row is `tinted` |
 | `CatalogResult` / `BankFilter` | card-nest | Results grouped in one raised card with inset rules; bank filter is a strip of `Chip`s |
 | `SingleSelect` | onboarding | Pills for short options, full-width rows for long ones (> 20 chars) — one radio group either way |
 | `OnboardingProgress` | onboarding | Four pills, accent glow on completed |

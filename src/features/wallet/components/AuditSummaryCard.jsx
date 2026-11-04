@@ -7,7 +7,6 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { Surface } from '@/components/surfaces/Surface';
 import { Rule } from '@/components/surfaces/Rule';
-import { useCountUp } from '@/hooks/useCountUp';
 import { formatRupeesWhole } from '@/lib/money';
 import { useTheme } from '@/providers/ThemeProvider';
 
@@ -27,7 +26,7 @@ function Line({ label, value, tone }) {
 export function AuditSummaryCard({ summary, bandCheck }) {
   const theme = useTheme();
   const note = bandNote(bandCheck);
-  const annualNet = useCountUp(summary.annualNet);
+  const annualNet = summary.annualNet;
 
   return (
     <Surface tone="glassTinted" shadow="lg" contentStyle={{ gap: theme.spacing.lg }}>

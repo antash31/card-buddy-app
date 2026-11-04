@@ -65,7 +65,3 @@ export function getPasswordStrength(value) {
   return { score, label: labels[score] ?? '', rules: results };
 }
 
-/** Collapses a form's field errors into the first message, for screen-reader announcement. */
-export function firstError(errors) {
-  return Object.values(errors).find(Boolean) ?? null;
-}

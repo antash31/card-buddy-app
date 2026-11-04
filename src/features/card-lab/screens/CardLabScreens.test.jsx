@@ -1,11 +1,10 @@
 /* global jest, test, expect, beforeEach, describe */
-// #genai: Renders both Card Lab screens with a fixture lab, so a missing theme token or a broken prop
+// #genai: Renders the card page with a fixture lab, so a missing theme token or a broken prop
 // fails here rather than on a device. Network and navigation are stubbed; the components are real.
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { CardLabCardScreen } from './CardLabCardScreen';
-import { CardLabScreen } from './CardLabScreen';
 
 const mockPush = jest.fn();
 const mockReplace = jest.fn();
@@ -33,6 +32,8 @@ jest.mock('expo-router', () => ({
   useLocalSearchParams: () => mockParams,
   useFocusEffect: jest.fn(),
 }));
+const mockRemove = { mutate: jest.fn(), isPending: false, error: null };
+jest.mock('@/features/card-nest/hooks/useNest', () => ({ useRemoveCard: () => mockRemove }));
 jest.mock('../hooks/useCardLab', () => ({
   useCardLab: () => mockLab,
   useCardDetails: () => mockDetails,
@@ -130,25 +131,6 @@ beforeEach(() => {
   mockTransactions = { isPending: false, error: null, data: { events: [] }, refetch: jest.fn() };
 });
 
-describe('the list', () => {
-  test('shows every card with its price and counts, and opens a card', () => {
-    wrap(<CardLabScreen />);
-    expect(screen.getByText('What your cards give you')).toBeTruthy();
-    expect(screen.getByText('Rs.5,900 a year · 1 prize · 2 free things')).toBeTruthy();
-    expect(screen.getByText('Price not known')).toBeTruthy();
-
-    fireEvent.press(screen.getByLabelText('Atlas. Rs.5,900 a year · 1 prize · 2 free things'));
-    expect(mockPush).toHaveBeenCalledWith({ pathname: '/card-lab-card', params: { userCardId: 'u1' } });
-  });
-
-  test('asks for a card when the nest is empty', () => {
-    mockLab = settled([]);
-    wrap(<CardLabScreen />);
-    fireEvent.press(screen.getByText('Add a card'));
-    expect(mockReplace).toHaveBeenCalledWith('/add-card');
-  });
-});
-
 describe('a card’s page', () => {
   test('shows the price, the sections with words explained, and what it could not find', () => {
     wrap(<CardLabCardScreen />);
@@ -170,7 +152,7 @@ describe('a card’s page', () => {
     wrap(<CardLabCardScreen />);
     expect(screen.getByText('We could not find this card')).toBeTruthy();
     fireEvent.press(screen.getByText('See all your cards'));
-    expect(mockReplace).toHaveBeenCalledWith('/card-lab');
+    expect(mockReplace).toHaveBeenCalledWith('/');
   });
 
   test('never calls an unknown price free', () => {
@@ -182,12 +164,23 @@ describe('a card’s page', () => {
   });
 });
 
+describe('removing a card', () => {
+  test('asks first, then removes and goes home', () => {
+    wrap(<CardLabCardScreen />);
+    fireEvent.press(screen.getByText('Remove card'));
+    expect(mockRemove.mutate).not.toHaveBeenCalled();
+    fireEvent.press(screen.getByText('Remove Atlas'));
+    expect(mockRemove.mutate).toHaveBeenCalledWith('u1', expect.any(Object));
+    mockRemove.mutate.mock.calls[0][1].onSuccess();
+    expect(mockReplace).toHaveBeenCalledWith('/');
+  });
+});
+
 describe('a card’s tabs', () => {
   test('opens on Rewards: the 5x places, the everyday rate, limits and what earns nothing', () => {
     wrap(<CardLabCardScreen />);
     expect(screen.getByText('Swiggy and Zomato')).toBeTruthy();
-    // The highlight strip and the row both carry the multiple.
-    expect(screen.getAllByText('5x')).toHaveLength(2);
+    expect(screen.getAllByText('5x')).toHaveLength(1);
     expect(screen.getAllByText('On most buys').length).toBeGreaterThan(0);
     expect(screen.getByText('You can earn at most Rs.500 each month.')).toBeTruthy();
     expect(screen.getByText('\u2022  Fuel')).toBeTruthy();
@@ -234,5 +227,7 @@ describe('a card’s tabs', () => {
     expect(screen.getByText('No buys on this card yet.')).toBeTruthy();
     fireEvent.press(screen.getByText('Turn on tracking'));
     expect(mockPush).toHaveBeenCalledWith('/tracking');
+    fireEvent.press(screen.getByText('Match card digits'));
+    expect(mockPush).toHaveBeenCalledWith({ pathname: '/card-details', params: { userCardId: 'u1' } });
   });
 });

@@ -7,14 +7,13 @@ import { Text, View } from 'react-native';
 
 import { SecondaryButton } from '@/components/actions/SecondaryButton';
 import { FormBanner } from '@/components/forms/FormBanner';
-import { SectionLabel } from '@/components/layout/SectionLabel';
 import { Skeleton } from '@/components/motion/Skeleton';
 import { Rule } from '@/components/surfaces/Rule';
 import { Surface } from '@/components/surfaces/Surface';
 import { useTheme } from '@/providers/ThemeProvider';
 
 import { useCardTransactions } from '../hooks/useCardLab';
-import { TRANSACTIONS_EMPTY, TRANSACTIONS_HELP } from '../lib/rewardsCopy';
+import { TRANSACTIONS_EMPTY } from '../lib/rewardsCopy';
 import { transactionAmount, transactionDate, transactionDetail, transactionTitle } from '../lib/transactionsCopy';
 
 export function TransactionsPanel({ userCardId }) {
@@ -46,18 +45,15 @@ export function TransactionsPanel({ userCardId }) {
   if (events.length === 0) {
     return (
       <View style={{ gap: theme.spacing.md }}>
-        <Surface contentStyle={{ gap: theme.spacing.sm }}>
-          <Text style={[theme.textStyles.bodyStrong, { color: theme.colors.text }]}>{TRANSACTIONS_EMPTY}</Text>
-          <Text style={[theme.textStyles.body, { color: theme.colors.textMuted }]}>{TRANSACTIONS_HELP}</Text>
-        </Surface>
+        <Text style={[theme.textStyles.body, { color: theme.colors.textMuted }]}>{TRANSACTIONS_EMPTY}</Text>
         <SecondaryButton label="Turn on tracking" onPress={() => router.push('/tracking')} />
+        <SecondaryButton label="Match card digits" onPress={() => router.push({ pathname: '/card-details', params: { userCardId } })} />
       </View>
     );
   }
 
   return (
     <View style={{ gap: theme.spacing.md }}>
-      <SectionLabel label="Latest buys" count={events.length} />
       <Surface contentStyle={{ gap: theme.spacing.lg }}>
         {events.map((event, index) => {
           const credit = event.direction === 'credit';
@@ -83,10 +79,7 @@ export function TransactionsPanel({ userCardId }) {
           );
         })}
       </Surface>
-      <Text style={[theme.textStyles.caption, { color: theme.colors.textMuted }]}>
-        Showing the 10 latest. Buys that could not be matched to a card wait to be checked.
-      </Text>
-      <SecondaryButton label="Check waiting buys" onPress={() => router.push('/transaction-review')} />
+      <SecondaryButton label="Match card digits" onPress={() => router.push({ pathname: '/card-details', params: { userCardId } })} />
     </View>
   );
 }

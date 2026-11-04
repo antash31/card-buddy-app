@@ -88,9 +88,7 @@ export function PointsBankScreen() {
       <AppScreen>
         <BackButton />
         <ScreenHeader
-          eyebrow="Points bank"
           title="What your points are worth"
-          description="Add your cards first. Then enter what each one holds and Card Buddy shows what it comes to."
         />
         <PrimaryButton label="Find your first card" trailingIcon={ArrowRightIcon} onPress={() => router.replace('/add-card')} />
       </AppScreen>
@@ -104,9 +102,7 @@ export function PointsBankScreen() {
     <AppScreen>
       <BackButton />
       <ScreenHeader
-        eyebrow="Points bank"
         title="What your points are worth"
-        description="Enter what each card holds. Card Buddy shows what it comes to as cash, and the most it could be worth through the best route the catalog lists."
       />
 
       {bank.error ? <FormBanner message={bank.error.message} /> : null}

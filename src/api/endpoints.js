@@ -11,8 +11,6 @@ export const endpoints = {
     me: '/auth/me',
     forgotPassword: '/auth/forgot-password',
     updatePassword: '/auth/password',
-    oauthUrl: '/auth/oauth/url',
-    oauthCallback: '/auth/oauth/callback',
   },
 
   profile: {

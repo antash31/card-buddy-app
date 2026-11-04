@@ -69,7 +69,7 @@ export default function ReviewScreen() {
   const events = useTrackingQuery(['events'], trackingApi.events);
   return <AppScreen refreshControl={<RefreshControl refreshing={query.isRefetching} onRefresh={query.refetch} />}>
     <IconButton accessibilityLabel="Back to tracking" icon={ArrowLeftIcon} onPress={() => router.push('/tracking')} style={{ alignSelf: 'flex-start' }} />
-    <ScreenHeader eyebrow="Check before counting" title="Review inbox" description="These alerts need your help. They do not change reward-cap usage until confirmed." />
+    <ScreenHeader title="Review inbox" />
     {query.isPending ? <Text>Loading review inbox…</Text> : null}
     {query.error ? <><FormBanner message={query.error.message} /><SecondaryButton label="Retry review inbox" onPress={query.refetch} /></> : null}
     {query.isSuccess && !query.data?.events.length ? <Text>All caught up. Uncertain or unmatched alerts will appear here.</Text> : null}

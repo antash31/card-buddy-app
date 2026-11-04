@@ -228,30 +228,8 @@ export function chargeView(charge) {
   return { id: charge.id, label: charge.label, amount, lines };
 }
 
-/** The three figures under the card's name: what it costs, what it earns everywhere, its best rate. */
-export function highlights(details, costFigure) {
-  const base = details.earn.base[0];
-  const best = details.earn.bonus[0];
-
-  const everyday = base ? rateFigure(base) : null;
-  const top = best ? rateFigure(best) : null;
-  const badge = best ? timesBadge(best) : null;
-
-  return [
-    { key: 'price', label: 'Price', value: costFigure.figure, unit: costFigure.unit },
-    everyday
-      ? { key: 'everyday', label: 'On most buys', value: everyday.figure, unit: everyday.unit }
-      : { key: 'everyday', label: 'On most buys', value: 'Not known', unit: null },
-    top
-      ? { key: 'best', label: 'Best rate', value: badge ?? top.figure, unit: badge ? null : top.unit }
-      : { key: 'best', label: 'Best rate', value: 'None', unit: null },
-  ];
-}
-
 export const REWARDS_EMPTY = 'We do not have how this card earns yet. We are still checking the bank’s papers.';
 export const CHARGES_NOTE = 'These names are the bank’s own words. The numbers come from the bank’s papers, and banks can change them.';
 export const EARN_NOTE = 'Rates come from the bank’s own papers. Banks can change them.';
 
 export const TRANSACTIONS_EMPTY = 'No buys on this card yet.';
-export const TRANSACTIONS_HELP =
-  'Buys show up here when we read your bank’s alerts. Turn on tracking to see them.';

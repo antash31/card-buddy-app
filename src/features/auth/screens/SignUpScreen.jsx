@@ -7,7 +7,6 @@ import { useRef, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { PrimaryButton } from '@/components/actions/PrimaryButton';
-import { SocialButton } from '@/components/actions/SocialButton';
 import { TextLink } from '@/components/actions/TextLink';
 import { FormBanner } from '@/components/forms/FormBanner';
 import { PasswordStrength } from '@/components/forms/PasswordStrength';
@@ -20,7 +19,7 @@ import { haptics } from '@/lib/haptics';
 import { useTheme } from '@/providers/ThemeProvider';
 import { stagger } from '@/theme/motion';
 
-import { useOAuthSignIn, useSignUp } from '../hooks/useAuthActions';
+import { useSignUp } from '../hooks/useAuthActions';
 import { validateEmail, validateFullName, validateNewPassword } from '../lib/validation';
 
 export function SignUpScreen() {
@@ -35,14 +34,10 @@ export function SignUpScreen() {
   const [errors, setErrors] = useState({});
 
   const signUp = useSignUp();
-  const oauth = useOAuthSignIn();
 
-  const pendingProvider = oauth.isPending ? oauth.variables : null;
-  const busy = signUp.isPending || oauth.isPending;
+  const busy = signUp.isPending;
 
-  const bannerMessage =
-    signUp.error?.message ??
-    (oauth.error?.code === 'OAUTH_CANCELLED' ? null : oauth.error?.message);
+  const bannerMessage = signUp.error?.message;
 
   const clearError = (field) =>
     setErrors((previous) => (previous[field] ? { ...previous, [field]: null } : previous));
@@ -68,7 +63,7 @@ export function SignUpScreen() {
 
   return (
     <AuthLayout showBack>
-      <ScreenHeader eyebrow="Create account" title="Get more from the cards you already hold" />
+      <ScreenHeader title="Create account" />
 
       <Reveal delay={stagger(4)} style={{ gap: theme.spacing.lg }}>
         <FormBanner message={bannerMessage} />
@@ -139,33 +134,6 @@ export function SignUpScreen() {
           loading={signUp.isPending}
           disabled={busy}
         />
-
-        <Text style={[theme.textStyles.caption, { color: theme.colors.textMuted }]}>
-          By creating an account you agree to our Terms of Service and Privacy Policy.
-        </Text>
-      </Reveal>
-
-      <Reveal delay={stagger(5)} style={{ gap: theme.spacing.lg }}>
-        <View style={[styles.divider, { gap: theme.spacing.md }]}>
-          <View style={[styles.rule, { backgroundColor: theme.colors.border }]} />
-          <Text style={[theme.textStyles.micro, { color: theme.colors.textMuted }]}>or</Text>
-          <View style={[styles.rule, { backgroundColor: theme.colors.border }]} />
-        </View>
-
-        <View style={{ gap: theme.spacing.md }}>
-          <SocialButton
-            provider="apple"
-            onPress={() => oauth.mutate('apple')}
-            loading={pendingProvider === 'apple'}
-            disabled={busy}
-          />
-          <SocialButton
-            provider="google"
-            onPress={() => oauth.mutate('google')}
-            loading={pendingProvider === 'google'}
-            disabled={busy}
-          />
-        </View>
       </Reveal>
 
       <Reveal delay={stagger(6)}>
@@ -181,14 +149,6 @@ export function SignUpScreen() {
 }
 
 const styles = StyleSheet.create({
-  divider: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  rule: {
-    flex: 1,
-    height: StyleSheet.hairlineWidth,
-  },
   footerRow: {
     flexDirection: 'row',
     alignItems: 'center',

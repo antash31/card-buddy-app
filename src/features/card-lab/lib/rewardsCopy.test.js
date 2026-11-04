@@ -5,7 +5,6 @@ import {
   chargeView,
   conditionLines,
   exclusionLine,
-  highlights,
   periodWords,
   rateFigure,
   routeView,
@@ -187,27 +186,5 @@ describe('chargeView', () => {
       charge({ minFee: 100, maxFee: 1000, above: 10000, places: ['Fuel'], skip: { spend: 400000, period: 'year' } }),
     );
     noHardWords(view.lines);
-  });
-});
-
-describe('highlights', () => {
-  test('price, everyday rate and best rate', () => {
-    const details = {
-      earn: {
-        base: [group({ rate: 1, times: 1, base: true })],
-        bonus: [group({ rate: 5, times: 5 })],
-        same: [],
-      },
-    };
-    const [price, everyday, best] = highlights(details, { figure: 'Rs.2,950', unit: 'a year' });
-    expect(price.value).toBe('Rs.2,950');
-    expect(everyday).toMatchObject({ value: '1%', unit: 'back' });
-    expect(best.value).toBe('5x');
-  });
-
-  test('says so when a card has no rates yet', () => {
-    const [, everyday, best] = highlights({ earn: { base: [], bonus: [], same: [] } }, { figure: 'Free', unit: 'to keep' });
-    expect(everyday.value).toBe('Not known');
-    expect(best.value).toBe('None');
   });
 });

@@ -266,25 +266,3 @@ export function cardView(card) {
   return view;
 }
 
-const plural = (count, one, many) => `${count} ${count === 1 ? one : many}`;
-
-/** One line under a card in the list: "Rs.2,950 a year · 2 prizes · 5 free things". */
-export function listSummary(card) {
-  const { cost } = card;
-  const price = !cost?.known ? 'Price not known' : cost.yearly === 0 ? 'Free to keep' : `${formatRupeesWhole(cost.yearlyWithTax ?? cost.yearly)} a year`;
-  const prizes = card.prizes?.length ?? 0;
-  const free = (card.gifts?.length ?? 0) + (card.lounges?.length ?? 0) + (card.extras?.length ?? 0);
-
-  const parts = [price];
-  if (prizes > 0) parts.push(plural(prizes, 'prize', 'prizes'));
-  if (free > 0) parts.push(plural(free, 'free thing', 'free things'));
-  return parts.join(' · ');
-}
-
-/** The Card Nest row's status line. */
-export function entrySummary(lab) {
-  if (!lab) return 'What each card costs, and what it gives you.';
-  const count = lab.cards.length;
-  if (count === 0) return 'Add a card to see what it gives you.';
-  return count === 1 ? 'See what your card costs and gives you.' : `See what your ${count} cards cost and give you.`;
-}

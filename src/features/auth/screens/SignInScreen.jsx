@@ -1,4 +1,4 @@
-// #genai: Email + password sign-in, with OAuth alternatives.
+// #genai: Email + password sign-in.
 //
 // The form is no longer wrapped in a panel. A panel around a login form is a container drawn for no
 // reason — nothing sits beside it that it needs separating from, and on a page this sparse the
@@ -8,7 +8,6 @@ import { useRef, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { PrimaryButton } from '@/components/actions/PrimaryButton';
-import { SocialButton } from '@/components/actions/SocialButton';
 import { TextLink } from '@/components/actions/TextLink';
 import { FormBanner } from '@/components/forms/FormBanner';
 import { TextField } from '@/components/forms/TextField';
@@ -20,7 +19,7 @@ import { haptics } from '@/lib/haptics';
 import { useTheme } from '@/providers/ThemeProvider';
 import { stagger } from '@/theme/motion';
 
-import { useOAuthSignIn, useSignIn } from '../hooks/useAuthActions';
+import { useSignIn } from '../hooks/useAuthActions';
 import { validateEmail, validateExistingPassword } from '../lib/validation';
 
 export function SignInScreen() {
@@ -33,15 +32,10 @@ export function SignInScreen() {
   const [errors, setErrors] = useState({});
 
   const signIn = useSignIn();
-  const oauth = useOAuthSignIn();
 
-  const pendingProvider = oauth.isPending ? oauth.variables : null;
-  const busy = signIn.isPending || oauth.isPending;
+  const busy = signIn.isPending;
 
-  const bannerMessage =
-    signIn.error?.message ??
-    // A cancelled OAuth sheet is a deliberate user action, not an error worth reporting.
-    (oauth.error?.code === 'OAUTH_CANCELLED' ? null : oauth.error?.message);
+  const bannerMessage = signIn.error?.message;
 
   const submit = () => {
     const nextErrors = {
@@ -62,7 +56,7 @@ export function SignInScreen() {
 
   return (
     <AuthLayout showBack>
-      <ScreenHeader eyebrow="Sign in" title="Welcome back" />
+      <ScreenHeader title="Sign in" />
 
       <Reveal delay={stagger(4)} style={{ gap: theme.spacing.lg }}>
         <FormBanner message={bannerMessage} />
@@ -120,29 +114,6 @@ export function SignInScreen() {
         />
       </Reveal>
 
-      <Reveal delay={stagger(5)} style={{ gap: theme.spacing.lg }}>
-        <View style={[styles.divider, { gap: theme.spacing.md }]}>
-          <View style={[styles.rule, { backgroundColor: theme.colors.border }]} />
-          <Text style={[theme.textStyles.micro, { color: theme.colors.textMuted }]}>or</Text>
-          <View style={[styles.rule, { backgroundColor: theme.colors.border }]} />
-        </View>
-
-        <View style={{ gap: theme.spacing.md }}>
-          <SocialButton
-            provider="apple"
-            onPress={() => oauth.mutate('apple')}
-            loading={pendingProvider === 'apple'}
-            disabled={busy}
-          />
-          <SocialButton
-            provider="google"
-            onPress={() => oauth.mutate('google')}
-            loading={pendingProvider === 'google'}
-            disabled={busy}
-          />
-        </View>
-      </Reveal>
-
       <Reveal delay={stagger(6)}>
         <View style={[styles.footerRow, { gap: theme.spacing.sm }]}>
           <Text style={[theme.textStyles.label, { color: theme.colors.textMuted }]}>
@@ -156,14 +127,6 @@ export function SignInScreen() {
 }
 
 const styles = StyleSheet.create({
-  divider: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  rule: {
-    flex: 1,
-    height: StyleSheet.hairlineWidth,
-  },
   footerRow: {
     flexDirection: 'row',
     alignItems: 'center',

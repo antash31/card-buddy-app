@@ -14,12 +14,6 @@ export function formatRupees(value) {
   return `${amount < 0 ? '\u2212' : ''}Rs.${magnitude}`;
 }
 
-export function formatPoints(value) {
-  const points = Number(value);
-  if (!Number.isFinite(points)) return '—';
-  return points.toLocaleString('en-IN', { maximumFractionDigits: 0 });
-}
-
 /** Whole rupees, Indian grouping — for annual figures where paise are noise (Rs.1,02,600). */
 export function formatRupeesWhole(value) {
   const amount = Number(value);

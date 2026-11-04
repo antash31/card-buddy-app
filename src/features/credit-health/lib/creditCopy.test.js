@@ -3,7 +3,6 @@ import {
   adviceText,
   daysPhrase,
   dueLine,
-  entrySummary,
   formatShortDate,
   initialFormValues,
   overallText,
@@ -65,26 +64,6 @@ test('the wallet line is honest about cards it left out', () => {
   expect(overallText(overall, 2)).toBe('Under the Rs.1,20,000 that 30% of your limits allows.');
   expect(overallText(overall, 4)).toContain('Counts 2 of your 4 cards');
   expect(overallText({ ...overall, status: 'above' }, 2)).toMatch(/^Over the/);
-});
-
-test('the Card Nest doorway summarises the wallet in one line', () => {
-  expect(entrySummary(null)).toBe('Keep every card under 30% of its limit.');
-  expect(entrySummary({ overall: null, cards: [{ status: 'setup_needed' }, { status: 'setup_needed' }] })).toContain('Add your limits');
-  expect(entrySummary({ overall: null, cards: [{ status: 'limit_only' }] })).toContain('statement dates');
-  expect(
-    entrySummary({ overall: { utilisationPct: 20 }, cards: [{ status: 'above' }, { status: 'above' }, { status: 'within' }] }),
-  ).toBe('2 cards are over 30% this cycle.');
-  expect(entrySummary({ overall: { utilisationPct: 20 }, cards: [{ status: 'above' }] })).toBe('1 card is over 30% this cycle.');
-  expect(
-    entrySummary({
-      overall: { utilisationPct: 18.46 },
-      cards: [
-        { status: 'within', cycle: { daysToStatement: 9 } },
-        { status: 'within', cycle: { daysToStatement: 4 } },
-        { status: 'setup_needed' },
-      ],
-    }),
-  ).toBe('18.5% of your limits in use · next statement in 4 days.');
 });
 
 test('the form starts from the saved values', () => {

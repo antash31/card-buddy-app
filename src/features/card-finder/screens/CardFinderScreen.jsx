@@ -39,18 +39,9 @@ function BackButton() {
   );
 }
 
-const RESULTS_HEADER = {
-  eyebrow: 'Card finder',
-  title: 'Your next card',
-  description: 'Ranked by what each card would add in a year, after its fee, on your spend.',
-};
+const RESULTS_HEADER = { title: 'Your next card' };
 
-const FORM_HEADER = {
-  eyebrow: 'Card finder',
-  title: 'Find your next card',
-  description:
-    'Tell us roughly what you spend in a month. Card Finder ranks every card it can price by what it would earn you in a year, after its fee.',
-};
+const FORM_HEADER = { title: 'Find your next card' };
 
 function Loading() {
   return <ScreenSkeleton />;
