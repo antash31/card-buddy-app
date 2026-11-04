@@ -1,19 +1,18 @@
-// #genai: The account page, laid out as a profile card: a sky banner, a character standing on its edge, the
-// name, a stat row, and a row of the buttons that matter (tracking, appearance, sign out).
+// #genai: The account page, laid out as a profile card in one of two looks and six fluid gradients:
+//   Banner — a light card with the gradient as a banner and the avatar standing on its edge,
+//   Full   — the whole card is the gradient, with white type on it.
+// The card holds the name, three numbers about the wallet, and our buttons: Tracking (the big one),
+// Sign out, the theme and "Customize", which opens the picker for the look and the gradient.
 //
 // It lives in the curtain that pulls down from the top of Cards; `onClose` puts the curtain away before
-// anything that leaves the screen. Everyone has a character — chosen from the eight, or picked from their
-// name until they choose — and the banner takes its sky from it. The little bar beside the character is the
-// wallet: one tick for every card held, in that card's colour.
+// anything that leaves the screen.
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
-import Svg, { Circle, Defs, G, LinearGradient, Rect, Stop } from 'react-native-svg';
 
-import { toneForBank } from '@/components/brand/cardTone';
-import { Character } from '@/components/brand/Character';
-import { CHARACTERS, characterFor } from '@/components/brand/characters';
-import { ActivityIcon, DeviceIcon, LogOutIcon, MoonIcon, SunIcon } from '@/components/icons';
+import { FluidGradient } from '@/components/brand/FluidGradient';
+import { GRADIENTS, LOOKS, gradientById } from '@/components/brand/gradients';
+import { ActivityIcon, ArrowRightIcon, DeviceIcon, LogOutIcon, MoonIcon, NestIcon, ShieldIcon, SunIcon } from '@/components/icons';
 import { AppScreen } from '@/components/layout/AppScreen';
 import { PressableScale } from '@/components/motion/PressableScale';
 import { Reveal } from '@/components/motion/Reveal';
@@ -23,73 +22,100 @@ import { useTheme } from '@/providers/ThemeProvider';
 import { useAuthStore } from '@/store/authStore';
 import { useSettingsStore } from '@/store/settingsStore';
 
-const COVER_HEIGHT = 128;
-const AVATAR = 96;
-const RING = 5;
-const TICKS = 16;
+const PAD = 12;
+const BANNER = 116;
+const AVATAR = 76;
+const RING = 4;
+const RADIUS = 34;
 const THEMES = [
   { value: 'system', label: 'System', Icon: DeviceIcon },
   { value: 'light', label: 'Light', Icon: SunIcon },
   { value: 'dark', label: 'Dark', Icon: MoonIcon },
 ];
 
-/** The banner: the character's sky with a few soft clouds on it. */
-function Cover({ character, width, dark }) {
-  const clouds = [
-    { x: width * 0.3, y: 74, r: [30, 24, 22], dx: [0, 30, -28], dy: [0, 8, 10] },
-    { x: width * 0.78, y: 46, r: [24, 19, 17], dx: [0, 24, -22], dy: [0, 6, 8] },
-  ];
-
-  return (
-    <Svg width={width} height={COVER_HEIGHT}>
-      <Defs>
-        <LinearGradient id="cover-sky" x1="0" y1="0" x2="0.6" y2="1">
-          <Stop offset="0" stopColor={character.bg[0]} />
-          <Stop offset="1" stopColor={character.bg[1]} />
-        </LinearGradient>
-      </Defs>
-      <Rect width={width} height={COVER_HEIGHT} fill="url(#cover-sky)" />
-      {clouds.map((cloud, index) => (
-        <G key={index} fill="#FFFFFF" opacity={dark ? 0.2 : 0.55}>
-          {cloud.r.map((radius, i) => (
-            <Circle key={i} cx={cloud.x + cloud.dx[i]} cy={cloud.y + cloud.dy[i]} r={radius} />
-          ))}
-        </G>
-      ))}
-      {dark ? <Rect width={width} height={COVER_HEIGHT} fill="rgba(16,22,58,0.55)" /> : null}
-    </Svg>
-  );
+function initialsOf(name) {
+  // Two at most: three or more stops reading as a monogram.
+  return (name ?? '')
+    .split(' ')
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0].toUpperCase())
+    .join('');
 }
 
-function Stat({ value, label }) {
+/** The colours of everything drawn on the card, for each look. */
+function inkFor(look, gradient, theme) {
+  const dark = theme.mode === 'dark';
+
+  if (look === 'banner') {
+    const solid = dark ? '#EEF1FA' : '#0E1220';
+    const onSolid = dark ? '#0E1220' : '#FFFFFF';
+    return {
+      fg: theme.colors.text,
+      muted: theme.colors.textMuted,
+      line: theme.colors.border,
+      pill: solid,
+      onPill: onSolid,
+      control: theme.colors.borderStrong,
+      cta: solid,
+      onCta: onSolid,
+      ctaCircle: onSolid,
+      onCtaCircle: solid,
+      round: theme.colors.surfaceAlt,
+      onRound: theme.colors.text,
+      roundBorder: theme.colors.border,
+      ring: theme.colors.surface,
+    };
+  }
+
+  if (gradient.ink === 'dark') {
+    return {
+      fg: '#1B2233',
+      muted: 'rgba(27,34,51,0.72)',
+      line: 'rgba(27,34,51,0.2)',
+      pill: '#0E1220',
+      onPill: '#FFFFFF',
+      control: 'rgba(27,34,51,0.4)',
+      cta: '#0E1220',
+      onCta: '#FFFFFF',
+      ctaCircle: '#FFFFFF',
+      onCtaCircle: '#0E1220',
+      round: 'rgba(255,255,255,0.45)',
+      onRound: '#1B2233',
+      roundBorder: 'rgba(27,34,51,0.25)',
+      ring: 'rgba(255,255,255,0.9)',
+    };
+  }
+
+  return {
+    fg: '#FFFFFF',
+    muted: 'rgba(255,255,255,0.8)',
+    line: 'rgba(255,255,255,0.28)',
+    pill: 'rgba(255,255,255,0.18)',
+    onPill: '#FFFFFF',
+    control: 'rgba(255,255,255,0.55)',
+    cta: 'rgba(255,255,255,0.95)',
+    onCta: '#0E1220',
+    ctaCircle: '#0E1220',
+    onCtaCircle: '#FFFFFF',
+    round: 'rgba(255,255,255,0.18)',
+    onRound: '#FFFFFF',
+    roundBorder: 'rgba(255,255,255,0.45)',
+    ring: 'rgba(255,255,255,0.92)',
+  };
+}
+
+function Stat({ icon: Icon, value, label, ink }) {
   const theme = useTheme();
 
   return (
     <View style={styles.stat} accessible accessibilityLabel={`${value} ${label}`}>
-      <Text style={[theme.textStyles.title, { color: theme.colors.text }]}>{value}</Text>
-      <Text style={[theme.textStyles.caption, { color: theme.colors.textMuted }]}>{label}</Text>
+      <View style={styles.statValue}>
+        <Icon size={18} color={ink.fg} />
+        <Text style={[theme.textStyles.title, { color: ink.fg }]}>{value}</Text>
+      </View>
+      <Text style={[theme.textStyles.caption, { color: ink.muted }]}>{label}</Text>
     </View>
-  );
-}
-
-function Action({ icon: Icon, label, onPress, loading }) {
-  const theme = useTheme();
-
-  return (
-    <PressableScale
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      haptic="selection"
-      onPress={onPress}
-      disabled={loading}
-      scaleTo={0.97}
-      dimTo={0.88}
-      hitSlop={0}
-      style={styles.action}
-    >
-      <Icon size={23} color={theme.colors.text} />
-      <Text style={[theme.textStyles.caption, { color: theme.colors.textMuted }]}>{label}</Text>
-    </PressableScale>
   );
 }
 
@@ -104,12 +130,17 @@ export function ProfileScreen({ onClose }) {
 
   const preference = useSettingsStore((state) => state.themePreference);
   const setPreference = useSettingsStore((state) => state.setThemePreference);
-  const characterId = useSettingsStore((state) => state.characterId);
-  const setCharacter = useSettingsStore((state) => state.setCharacter);
-  const [choosing, setChoosing] = useState(false);
+  const look = useSettingsStore((state) => state.profileLook);
+  const setLook = useSettingsStore((state) => state.setProfileLook);
+  const gradientId = useSettingsStore((state) => state.profileGradient);
+  const setGradient = useSettingsStore((state) => state.setProfileGradient);
+  const [customizing, setCustomizing] = useState(false);
+  const [cardHeight, setCardHeight] = useState(0);
 
-  const dark = theme.mode === 'dark';
-  const character = characterFor(profile?.fullName, characterId);
+  const gradient = gradientById(gradientId) ?? GRADIENTS[0];
+  const ink = inkFor(look, gradient, theme);
+  const full = look === 'full';
+
   const cards = nest.data?.cards ?? [];
   const banks = new Set(cards.map((card) => card.bank)).size;
   const networks = new Set(cards.map((card) => card.network).filter(Boolean)).size;
@@ -117,83 +148,181 @@ export function ProfileScreen({ onClose }) {
   const cardWidth = width - theme.metrics.gutter * 2;
   const current = THEMES.find((option) => option.value === preference) ?? THEMES[0];
   const nextTheme = THEMES[(THEMES.indexOf(current) + 1) % THEMES.length];
+  const initials = initialsOf(profile?.fullName) || '·';
 
   const goTracking = () => {
     onClose?.();
     router.push('/tracking');
   };
 
-  const pillBackground = dark ? 'rgba(16,20,36,0.72)' : 'rgba(255,255,255,0.82)';
+  const controls = (
+    <View style={styles.controls}>
+      <PressableScale
+        accessibilityRole="button"
+        accessibilityLabel={customizing ? 'Done customizing' : 'Customize'}
+        haptic="selection"
+        onPress={() => setCustomizing((value) => !value)}
+        scaleTo={0.96}
+        dimTo={0.9}
+        hitSlop={0}
+        style={[styles.pill, { backgroundColor: ink.pill, borderColor: full ? ink.control : 'transparent' }]}
+      >
+        <Text style={[theme.textStyles.bodyStrong, { color: ink.onPill }]}>{customizing ? 'Done' : 'Customize'}</Text>
+      </PressableScale>
+      <PressableScale
+        accessibilityRole="button"
+        accessibilityLabel={`${current.label} theme`}
+        haptic="selection"
+        onPress={() => setPreference(nextTheme.value)}
+        scaleTo={0.94}
+        dimTo={0.9}
+        hitSlop={0}
+        style={[styles.small, { borderColor: ink.control, backgroundColor: full ? 'rgba(255,255,255,0.12)' : theme.colors.surface }]}
+      >
+        <current.Icon size={19} color={full ? ink.fg : theme.colors.text} />
+      </PressableScale>
+    </View>
+  );
+
+  const avatar = (
+    <View style={[styles.avatarRing, { backgroundColor: ink.ring }]}>
+      {full ? (
+        <View style={[styles.avatar, { backgroundColor: gradient.ink === 'dark' ? '#FFFFFF' : '#F6F1E4' }]}>
+          <Text style={[theme.textStyles.title, { color: '#0E1220' }]}>{initials}</Text>
+        </View>
+      ) : (
+        <View style={styles.avatar}>
+          <FluidGradient colors={gradient.colors} width={AVATAR} height={AVATAR} animate={false} />
+          <View style={styles.initials}>
+            <Text style={[theme.textStyles.title, { color: gradient.ink === 'dark' ? '#1B2233' : '#FFFFFF' }]}>{initials}</Text>
+          </View>
+        </View>
+      )}
+    </View>
+  );
+
+  const body = (
+    <View style={[styles.body, full && styles.bodyFull]}>
+      {full ? (
+        <View style={styles.fullTop}>
+          {avatar}
+          {controls}
+        </View>
+      ) : null}
+
+      <View style={[styles.identity, full && { paddingTop: 14 }, !full && { paddingTop: AVATAR / 2 + RING + 8 }]}>
+        <Text numberOfLines={2} style={[theme.textStyles.title, { color: ink.fg }]}>
+          {profile?.fullName ?? 'Account'}
+        </Text>
+        <Text numberOfLines={1} style={[theme.textStyles.body, { color: ink.muted }]}>
+          {user?.email ?? ''}
+        </Text>
+      </View>
+
+      <View style={[styles.stats, { borderTopColor: ink.line }]}>
+        <Stat icon={NestIcon} value={cards.length} label="Cards" ink={ink} />
+        <Stat icon={ShieldIcon} value={banks} label="Banks" ink={ink} />
+        <Stat icon={ActivityIcon} value={networks} label="Networks" ink={ink} />
+      </View>
+
+      <View style={styles.ctaRow}>
+        <PressableScale
+          accessibilityRole="button"
+          accessibilityLabel="Tracking"
+          haptic="selection"
+          onPress={goTracking}
+          scaleTo={0.98}
+          dimTo={0.92}
+          hitSlop={0}
+          style={[styles.cta, { backgroundColor: ink.cta }]}
+        >
+          <View style={[styles.ctaCircle, { backgroundColor: ink.ctaCircle }]}>
+            <ArrowRightIcon size={20} color={ink.onCtaCircle} />
+          </View>
+          <Text style={[theme.textStyles.bodyStrong, styles.ctaLabel, { color: ink.onCta }]}>Tracking</Text>
+        </PressableScale>
+        <PressableScale
+          accessibilityRole="button"
+          accessibilityLabel="Sign out"
+          haptic="selection"
+          onPress={() => signOut.mutate()}
+          disabled={signOut.isPending}
+          scaleTo={0.94}
+          dimTo={0.88}
+          hitSlop={0}
+          style={[styles.round, { backgroundColor: ink.round, borderColor: ink.roundBorder }]}
+        >
+          <LogOutIcon size={22} color={ink.onRound} />
+        </PressableScale>
+      </View>
+    </View>
+  );
 
   return (
     <AppScreen>
-      <View style={[styles.card, { backgroundColor: theme.colors.surface }, theme.materials.shadow.md]}>
-        <View style={styles.coverWrap}>
-          <View style={[styles.cover, { width: cardWidth - 16 }]}>
-            <Cover character={character} width={cardWidth - 16} dark={dark} />
-          </View>
-          <PressableScale
-            accessibilityRole="button"
-            accessibilityLabel={choosing ? 'Done choosing a character' : 'Change character'}
-            haptic="selection"
-            onPress={() => setChoosing((value) => !value)}
-            scaleTo={0.96}
-            dimTo={0.9}
-            hitSlop={0}
-            style={[styles.pill, { backgroundColor: pillBackground }, theme.materials.shadow.sm]}
-          >
-            <Text style={[theme.textStyles.bodyStrong, { color: theme.colors.text }]}>{choosing ? 'Done' : 'Change'}</Text>
-          </PressableScale>
-        </View>
-
-        <View style={[styles.avatarRing, { backgroundColor: theme.colors.surface }]}>
-          <Character character={character} size={AVATAR} />
-        </View>
-
-        <View style={styles.wallet} accessible accessibilityLabel={`${cards.length} ${cards.length === 1 ? 'card' : 'cards'} held`}>
-          <Text style={[theme.textStyles.body, { color: theme.colors.textMuted }]}>wallet</Text>
-          <View style={styles.ticks}>
-            {Array.from({ length: TICKS }, (_, index) => {
-              const card = cards[index];
-              const color = card ? theme.materials.cardTones[toneForBank(card.bank)].colors[0] : theme.colors.border;
-              return <View key={index} style={[styles.tick, { backgroundColor: color }]} />;
-            })}
+      {full ? (
+        <View style={[styles.card, { backgroundColor: gradient.colors[0], width: cardWidth }, theme.materials.shadow.md]}>
+          <View style={styles.clip} onLayout={(event) => setCardHeight(event.nativeEvent.layout.height)}>
+            {cardHeight ? (
+              <View style={StyleSheet.absoluteFill}>
+                <FluidGradient colors={gradient.colors} width={cardWidth} height={cardHeight} />
+                {gradient.ink === 'light' ? <View style={[StyleSheet.absoluteFill, styles.scrim]} /> : null}
+              </View>
+            ) : null}
+            {body}
           </View>
         </View>
-
-        <View style={styles.identity}>
-          <Text numberOfLines={2} style={[theme.textStyles.display, { color: theme.colors.text }]}>
-            {profile?.fullName ?? 'Account'}
-          </Text>
-          <Text numberOfLines={1} style={[theme.textStyles.body, { color: theme.colors.textMuted }]}>
-            {user?.email ?? ''}
-          </Text>
+      ) : (
+        <View style={[styles.card, { backgroundColor: theme.colors.surface, width: cardWidth }, theme.materials.shadow.md]}>
+          <View style={styles.clip}>
+            <View style={[styles.banner, { width: cardWidth - PAD * 2 }]}>
+              <FluidGradient colors={gradient.colors} width={cardWidth - PAD * 2} height={BANNER} />
+              <View style={styles.bannerControls}>{controls}</View>
+            </View>
+            <View style={styles.avatarSlot}>{avatar}</View>
+            {body}
+          </View>
         </View>
+      )}
 
-        <View style={[styles.row, styles.stats, { borderTopColor: theme.colors.border }]}>
-          <Stat value={cards.length} label="Cards" />
-          <View style={[styles.divider, { backgroundColor: theme.colors.border }]} />
-          <Stat value={banks} label="Banks" />
-          <View style={[styles.divider, { backgroundColor: theme.colors.border }]} />
-          <Stat value={networks} label="Networks" />
-        </View>
-
-        <View style={[styles.row, styles.actions, { backgroundColor: theme.colors.surfaceAlt, borderTopColor: theme.colors.border }]}>
-          <Action icon={ActivityIcon} label="Tracking" onPress={goTracking} />
-          <View style={[styles.divider, { backgroundColor: theme.colors.border }]} />
-          <Action icon={current.Icon} label={`${current.label} theme`} onPress={() => setPreference(nextTheme.value)} />
-          <View style={[styles.divider, { backgroundColor: theme.colors.border }]} />
-          <Action icon={LogOutIcon} label="Sign out" loading={signOut.isPending} onPress={() => signOut.mutate()} />
-        </View>
-      </View>
-
-      {choosing ? (
+      {customizing ? (
         <Reveal distance={10}>
           <View style={[styles.picker, { backgroundColor: theme.colors.surface }, theme.materials.shadow.sm]}>
-            <Text style={[theme.textStyles.micro, { color: theme.colors.textMuted }]}>Choose your character</Text>
-            <View style={styles.grid}>
-              {CHARACTERS.map((option) => {
-                const selected = option.id === character.id;
+            <Text style={[theme.textStyles.micro, { color: theme.colors.textMuted }]}>Look</Text>
+            <View style={styles.looks}>
+              {LOOKS.map((option) => {
+                const selected = option.id === look;
+                return (
+                  <PressableScale
+                    key={option.id}
+                    accessibilityRole="button"
+                    accessibilityLabel={`${option.label} look`}
+                    accessibilityState={{ selected }}
+                    haptic="selection"
+                    onPress={() => setLook(option.id)}
+                    scaleTo={0.97}
+                    dimTo={0.92}
+                    hitSlop={0}
+                    style={[
+                      styles.look,
+                      {
+                        backgroundColor: selected ? theme.colors.primary : theme.colors.surfaceAlt,
+                        borderColor: selected ? theme.colors.primary : theme.colors.border,
+                      },
+                    ]}
+                  >
+                    <Text style={[theme.textStyles.bodyStrong, { color: selected ? theme.colors.onPrimary : theme.colors.text }]}>
+                      {option.label}
+                    </Text>
+                  </PressableScale>
+                );
+              })}
+            </View>
+
+            <Text style={[theme.textStyles.micro, { color: theme.colors.textMuted }]}>Gradient</Text>
+            <View style={styles.swatches}>
+              {GRADIENTS.map((option) => {
+                const selected = option.id === gradient.id;
                 return (
                   <PressableScale
                     key={option.id}
@@ -201,14 +330,16 @@ export function ProfileScreen({ onClose }) {
                     accessibilityLabel={option.label}
                     accessibilityState={{ selected }}
                     haptic="selection"
-                    onPress={() => setCharacter(option.id)}
+                    onPress={() => setGradient(option.id)}
                     scaleTo={0.94}
                     dimTo={0.9}
                     hitSlop={0}
-                    style={styles.choice}
+                    style={styles.swatchCell}
                   >
-                    <View style={[styles.choiceRing, { borderColor: selected ? theme.colors.primary : 'transparent' }]}>
-                      <Character character={option} size={62} />
+                    <View style={[styles.swatchRing, { borderColor: selected ? theme.colors.primary : 'transparent' }]}>
+                      <View style={styles.swatch}>
+                        <FluidGradient colors={option.colors} width={64} height={64} animate={false} />
+                      </View>
                     </View>
                     <Text style={[theme.textStyles.caption, { color: selected ? theme.colors.text : theme.colors.textMuted }]}>
                       {option.label}
@@ -226,107 +357,172 @@ export function ProfileScreen({ onClose }) {
 
 const styles = StyleSheet.create({
   card: {
-    borderRadius: 36,
-    overflow: 'visible',
+    borderRadius: RADIUS,
   },
-  coverWrap: {
-    padding: 8,
+  clip: {
+    borderRadius: RADIUS,
+    overflow: 'hidden',
+    padding: PAD,
   },
-  cover: {
-    height: COVER_HEIGHT,
-    borderRadius: 28,
+  banner: {
+    height: BANNER,
+    borderRadius: 24,
     overflow: 'hidden',
   },
-  pill: {
+  bannerControls: {
     position: 'absolute',
-    top: 20,
-    right: 20,
-    paddingHorizontal: 18,
-    height: 40,
-    borderRadius: 20,
+    top: 12,
+    right: 12,
+  },
+  controls: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  pill: {
+    height: 38,
+    paddingHorizontal: 16,
+    borderRadius: 19,
+    borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  avatarRing: {
+  small: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  avatarSlot: {
     position: 'absolute',
-    left: 22,
-    top: 8 + COVER_HEIGHT - AVATAR / 2 - RING,
+    left: PAD + 14,
+    top: PAD + BANNER - AVATAR / 2 - RING,
+  },
+  avatarRing: {
     width: AVATAR + RING * 2,
     height: AVATAR + RING * 2,
     borderRadius: (AVATAR + RING * 2) / 2,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  wallet: {
-    position: 'absolute',
-    left: 22 + AVATAR + RING * 2 + 14,
-    top: 8 + COVER_HEIGHT + 16,
-    flexDirection: 'row',
+  avatar: {
+    width: AVATAR,
+    height: AVATAR,
+    borderRadius: AVATAR / 2,
+    overflow: 'hidden',
     alignItems: 'center',
-    gap: 10,
+    justifyContent: 'center',
   },
-  ticks: {
-    flexDirection: 'row',
+  initials: {
+    ...StyleSheet.absoluteFillObject,
     alignItems: 'center',
-    gap: 3,
+    justifyContent: 'center',
   },
-  tick: {
-    width: 4,
-    height: 16,
-    borderRadius: 2,
+  body: {
+    paddingHorizontal: 8,
+  },
+  bodyFull: {
+    paddingTop: 8,
+  },
+  fullTop: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    justifyContent: 'space-between',
+  },
+  scrim: {
+    backgroundColor: 'rgba(0,0,0,0.16)',
   },
   identity: {
-    paddingHorizontal: 24,
-    paddingTop: AVATAR / 2 + RING + 6,
-    paddingBottom: 22,
-    gap: 6,
-  },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'stretch',
-    borderTopWidth: StyleSheet.hairlineWidth,
+    gap: 4,
+    paddingBottom: 18,
   },
   stats: {
+    flexDirection: 'row',
+    borderTopWidth: StyleSheet.hairlineWidth,
     paddingVertical: 18,
   },
   stat: {
     flex: 1,
     alignItems: 'center',
-    gap: 2,
+    gap: 3,
   },
-  divider: {
-    width: StyleSheet.hairlineWidth,
+  statValue: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 7,
   },
-  actions: {
-    borderBottomLeftRadius: 36,
-    borderBottomRightRadius: 36,
-    overflow: 'hidden',
+  ctaRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    paddingBottom: 4,
   },
-  action: {
+  cta: {
     flex: 1,
+    height: 60,
+    borderRadius: 30,
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingLeft: 9,
+    paddingRight: 56,
+  },
+  ctaCircle: {
+    width: 42,
+    height: 42,
+    borderRadius: 21,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 6,
-    paddingVertical: 18,
+  },
+  ctaLabel: {
+    flex: 1,
+    textAlign: 'center',
+  },
+  round: {
+    width: 60,
+    height: 60,
+    borderRadius: 30,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   picker: {
     borderRadius: 32,
     padding: 20,
-    gap: 16,
+    gap: 14,
   },
-  grid: {
+  looks: {
+    flexDirection: 'row',
+    gap: 10,
+  },
+  look: {
+    flex: 1,
+    height: 44,
+    borderRadius: 22,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  swatches: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     rowGap: 14,
   },
-  choice: {
-    width: '25%',
+  swatchCell: {
+    width: '33.33%',
     alignItems: 'center',
     gap: 6,
   },
-  choiceRing: {
+  swatchRing: {
     padding: 3,
     borderRadius: 40,
     borderWidth: 3,
+  },
+  swatch: {
+    width: 64,
+    height: 64,
+    borderRadius: 32,
+    overflow: 'hidden',
   },
 });

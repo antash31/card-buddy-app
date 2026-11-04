@@ -60,7 +60,7 @@ beforeEach(() => {
   mockPush.mockReset();
   onClose.mockReset();
   useAuthStore.setState({ profile: { fullName: 'Noah Thompson' }, user: { email: 'noah@example.com' } });
-  useSettingsStore.setState({ themePreference: 'system', characterId: null });
+  useSettingsStore.setState({ themePreference: 'system', profileLook: 'banner', profileGradient: 'meadow' });
 });
 
 test('shows the name, email and wallet numbers', () => {
@@ -85,11 +85,13 @@ test('the theme button cycles system, light, dark', () => {
   expect(useSettingsStore.getState().themePreference).toBe('light');
 });
 
-test('a character can be chosen', () => {
+test('the look and the gradient can be changed', () => {
   wrap();
-  expect(screen.queryByLabelText('Kai')).toBeNull();
-  fireEvent.press(screen.getByLabelText('Change character'));
-  fireEvent.press(screen.getByLabelText('Kai'));
-  expect(useSettingsStore.getState().characterId).toBe('kai');
-  expect(screen.getByLabelText('Done choosing a character')).toBeTruthy();
+  expect(screen.queryByLabelText('Dusk')).toBeNull();
+  fireEvent.press(screen.getByLabelText('Customize'));
+  fireEvent.press(screen.getByLabelText('Full look'));
+  expect(useSettingsStore.getState().profileLook).toBe('full');
+  fireEvent.press(screen.getByLabelText('Dusk'));
+  expect(useSettingsStore.getState().profileGradient).toBe('dusk');
+  expect(screen.getByLabelText('Done customizing')).toBeTruthy();
 });

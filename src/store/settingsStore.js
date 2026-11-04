@@ -3,7 +3,7 @@
 import { create } from 'zustand';
 
 import { StorageKeys } from '@/constants/storageKeys';
-import { characterById } from '@/components/brand/characters';
+import { DEFAULT_GRADIENT, DEFAULT_LOOK, gradientById, isLook } from '@/components/brand/gradients';
 import { storage } from '@/lib/storage';
 
 const VALID_PREFERENCES = ['system', 'light', 'dark'];
@@ -11,8 +11,9 @@ const VALID_PREFERENCES = ['system', 'light', 'dark'];
 export const useSettingsStore = create((set) => ({
   // 'system' follows the OS appearance; 'light'/'dark' pin it.
   themePreference: 'system',
-  // The character the person chose; null until they do (see `characterFor`).
-  characterId: null,
+  // How the account card is dressed: which fluid gradient, and whether it is a banner or the whole card.
+  profileGradient: DEFAULT_GRADIENT,
+  profileLook: DEFAULT_LOOK,
   hydrated: false,
 
   setThemePreference: (preference) => {
@@ -21,18 +22,26 @@ export const useSettingsStore = create((set) => ({
     storage.set(StorageKeys.themePreference, preference);
   },
 
-  setCharacter: (id) => {
-    if (!characterById(id)) return;
-    set({ characterId: id });
-    storage.set(StorageKeys.character, id);
+  setProfileGradient: (id) => {
+    if (!gradientById(id)) return;
+    set({ profileGradient: id });
+    storage.set(StorageKeys.profileGradient, id);
+  },
+
+  setProfileLook: (id) => {
+    if (!isLook(id)) return;
+    set({ profileLook: id });
+    storage.set(StorageKeys.profileLook, id);
   },
 
   hydrate: async () => {
     const stored = await storage.get(StorageKeys.themePreference);
-    const character = await storage.get(StorageKeys.character);
+    const gradient = await storage.get(StorageKeys.profileGradient);
+    const look = await storage.get(StorageKeys.profileLook);
     set({
       themePreference: VALID_PREFERENCES.includes(stored) ? stored : 'system',
-      characterId: characterById(character) ? character : null,
+      profileGradient: gradientById(gradient) ? gradient : DEFAULT_GRADIENT,
+      profileLook: isLook(look) ? look : DEFAULT_LOOK,
       hydrated: true,
     });
   },

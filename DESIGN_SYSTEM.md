@@ -317,13 +317,15 @@ Release springs to the nearer end carrying the flick's speed (a fast flick decid
 the bead sits on the page's edge as an up-arrow, still the handle. The page is exactly as tall as the room it has when down (top of the screen to just above the bead), so none
 of it is ever above the screen. The navigation bar steps out of the way while the curtain is down (`curtainStore`). Reduced motion drops the stretch, tug and breathing.
 
-### Account card — `profile/ProfileScreen` and the characters
-The account page is a profile card: a sky banner, a character standing on its edge, the name, a stat row
-(cards, banks, networks) and a row of the buttons that matter (tracking, theme, sign out). `brand/Character`
-draws eight characters from parts (sky, shoulders, a lit round head, hair, eyes, glasses, freckles, a beard,
-a bag strap); everyone has one — chosen, or picked from their name until they choose — and the banner takes
-its sky from it. The bar beside the character is the wallet: a tick per card, in that card's colour. The
-character is stored on the device (`settingsStore.characterId`) and is the face of the bead on Cards.
+### Account card — `profile/ProfileScreen`, `brand/FluidGradient`
+The account page is a profile card in two looks and six fluid gradients. **Banner**: a light card with the
+gradient as a banner and the initials avatar (itself a slice of the gradient) standing on its edge. **Full**:
+the whole card is the gradient, with white (or, on Mist, dark) type. The card holds the name, three numbers
+about the wallet (cards, banks, networks) and our buttons: Tracking (the big pill with the circled arrow),
+Sign out (a round button beside it), the theme (cycles System, Light, Dark) and Customize, which opens the
+picker for look and gradient. `FluidGradient` is a base colour with radial blooms of the others, drawn larger
+than its frame and turned about once a minute so the colours wander; swatches and reduced motion get a
+still one. The choice is stored on the device (`settingsStore.profileLook`, `profileGradient`).
 
 ### Card row — `card-nest/WalletStack`
 Cards in a horizontally snapping row that pulls focus from one card to the next. Everything is a function

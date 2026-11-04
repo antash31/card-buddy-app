@@ -3,7 +3,7 @@
 // and it goes away.
 //
 // One shared value, `y`, is how far the bead has been pulled (0 hanging, `open` fully down). Everything
-// is a function of it (the bead shows the person's character, which turns into an up-arrow once the page is down):
+// is a function of it (the bead shows the person's initials, which turn into an up-arrow once the page is down):
 //   - the bead follows the finger and stretches as it goes, the cord lengthens behind it,
 //   - the page's bottom edge trails the bead, catching up to it after the first stretch, so the page seems
 //     to be dragged down by the cord rather than teleporting to the finger,
@@ -13,7 +13,7 @@
 // Fully down, the bead sits on the page's bottom edge turned to an up-arrow, still the handle.
 // While the curtain is down the navigation bar steps out of the way (`useCurtainStore`).
 import { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
   Easing,
@@ -31,13 +31,10 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Character } from '@/components/brand/Character';
-import { characterFor } from '@/components/brand/characters';
 import { ChevronRightIcon } from '@/components/icons';
 import { useReduceMotion } from '@/hooks/useMotionPreferences';
 import { useTheme } from '@/providers/ThemeProvider';
 import { useAuthStore } from '@/store/authStore';
-import { useSettingsStore } from '@/store/settingsStore';
 import { rubberband } from '@/theme/motion';
 
 import { useCurtainStore } from '../store/curtainStore';
@@ -47,6 +44,16 @@ const ORB = 46;
 /** Touch area around the bead, so it is easy to catch with a thumb. */
 const GRAB = ORB + 26;
 const SHEET_RADIUS = 38;
+
+function initialsOf(name) {
+  // Two at most: three or more stops reading as a monogram.
+  return (name ?? '')
+    .split(' ')
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0].toUpperCase())
+    .join('');
+}
 
 const spring = (velocity) => {
   'worklet';
@@ -59,7 +66,6 @@ export function ProfileCurtain({ children }) {
   const reduceMotion = useReduceMotion();
   const { width, height } = useWindowDimensions();
   const profile = useAuthStore((state) => state.profile);
-  const characterId = useSettingsStore((state) => state.characterId);
   const setOpen = useCurtainStore((state) => state.setOpen);
 
   // Where the bead hangs (its centre, from the top of the screen) and how far down it is pulled when open.
@@ -166,10 +172,10 @@ export function ProfileCurtain({ children }) {
     opacity: (1 - Math.min(y.value / 18, 1)) * (0.5 - breath.value * 0.5),
     transform: [{ scale: 1 + breath.value * 0.55 }],
   }));
-  const characterStyle = useAnimatedStyle(() => ({ opacity: 1 - Math.min(y.value / (open * 0.5), 1) }));
+  const faceStyle = useAnimatedStyle(() => ({ opacity: 1 - Math.min(y.value / (open * 0.5), 1) }));
   const arrowStyle = useAnimatedStyle(() => ({ opacity: Math.min(Math.max((y.value - open * 0.5) / (open * 0.5), 0), 1) }));
 
-  const character = characterFor(profile?.fullName, characterId);
+  const initials = initialsOf(profile?.fullName) || '·';
 
   return (
     <View style={styles.root}>
@@ -215,8 +221,8 @@ export function ProfileCurtain({ children }) {
           />
           <View style={[styles.orb, { backgroundColor: theme.colors.primary }, theme.materials.button.glow]}>
             <View style={[styles.ring, { borderColor: 'rgba(255,255,255,0.45)' }]} />
-            <Animated.View pointerEvents="none" style={[styles.face, characterStyle]}>
-              <Character character={character} size={ORB - 8} />
+            <Animated.View pointerEvents="none" style={[styles.face, faceStyle]}>
+              <Text style={[theme.textStyles.bodyStrong, { color: theme.colors.onPrimary }]}>{initials}</Text>
             </Animated.View>
             <Animated.View pointerEvents="none" style={[styles.arrow, arrowStyle]}>
               <View style={styles.up}>

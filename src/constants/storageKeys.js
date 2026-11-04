@@ -3,6 +3,7 @@ export const StorageKeys = {
   accessToken: 'cb.auth.accessToken',
   refreshToken: 'cb.auth.refreshToken',
   themePreference: 'cb.settings.themePreference',
-  character: 'cb.settings.character',
+  profileGradient: 'cb.settings.profileGradient',
+  profileLook: 'cb.settings.profileLook',
   creditReminders: 'cb.reminders.credit',
 };

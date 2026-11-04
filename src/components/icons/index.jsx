@@ -225,3 +225,14 @@ export function LogOutIcon(props) {
     </Glyph>
   );
 }
+
+/** Card Nest — a stack of cards seen slightly from the side. */
+export function NestIcon(props) {
+  return (
+    <Glyph {...props}>
+      <Rect x="3" y="7.5" width="18" height="12.5" rx="2.5" />
+      <Path d="M6 7.5V6a2 2 0 0 1 2-2h11" />
+      <Line x1="3" y1="11.5" x2="21" y2="11.5" />
+    </Glyph>
+  );
+}
