@@ -8,11 +8,11 @@ import { Text, View } from 'react-native';
 import { SecondaryButton } from '@/components/actions/SecondaryButton';
 import { FormBanner } from '@/components/forms/FormBanner';
 import { Skeleton } from '@/components/motion/Skeleton';
-import { Rule } from '@/components/surfaces/Rule';
 import { Surface } from '@/components/surfaces/Surface';
 import { useTheme } from '@/providers/ThemeProvider';
 
 import { useCardTransactions } from '../hooks/useCardLab';
+import { Row } from './Minimal';
 import { TRANSACTIONS_EMPTY } from '../lib/rewardsCopy';
 import { transactionAmount, transactionDate, transactionDetail, transactionTitle } from '../lib/transactionsCopy';
 
@@ -54,31 +54,17 @@ export function TransactionsPanel({ userCardId }) {
 
   return (
     <View style={{ gap: theme.spacing.md }}>
-      <Surface contentStyle={{ gap: theme.spacing.lg }}>
-        {events.map((event, index) => {
-          const credit = event.direction === 'credit';
-          const detail = transactionDetail(event);
-          return (
-            <View key={event.eventId} style={{ gap: theme.spacing.lg }}>
-              {index > 0 ? <Rule /> : null}
-              <View
-                accessible
-                accessibilityLabel={`${transactionTitle(event)}, ${transactionAmount(event)}, ${transactionDate(event.occurredAt)}`}
-                style={{ gap: theme.spacing.xs }}
-              >
-                <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: theme.spacing.md }}>
-                  <Text style={[theme.textStyles.bodyStrong, { color: theme.colors.text, flex: 1 }]}>{transactionTitle(event)}</Text>
-                  <Text style={[theme.textStyles.bodyStrong, { color: credit ? theme.colors.success : theme.colors.text }]}>
-                    {transactionAmount(event)}
-                  </Text>
-                </View>
-                <Text style={[theme.textStyles.caption, { color: theme.colors.textMuted }]}>{transactionDate(event.occurredAt)}</Text>
-                {detail ? <Text style={[theme.textStyles.caption, { color: theme.colors.textMuted }]}>{detail}</Text> : null}
-              </View>
-            </View>
-          );
-        })}
-      </Surface>
+      <View>
+        {events.map((event) => (
+          <Row
+            key={event.eventId}
+            title={transactionTitle(event)}
+            sub={[transactionDate(event.occurredAt), transactionDetail(event)]}
+            value={transactionAmount(event)}
+            valueColor={event.direction === 'credit' ? theme.colors.success : undefined}
+          />
+        ))}
+      </View>
       <SecondaryButton label="Match card digits" onPress={() => router.push({ pathname: '/card-details', params: { userCardId } })} />
     </View>
   );

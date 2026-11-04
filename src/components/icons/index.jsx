@@ -236,3 +236,27 @@ export function NestIcon(props) {
     </Glyph>
   );
 }
+
+/** Benefits — a wrapped gift. */
+export function GiftIcon(props) {
+  return (
+    <Glyph {...props}>
+      <Rect x="3" y="8" width="18" height="4.5" rx="1.2" />
+      <Rect x="4.8" y="12.5" width="14.4" height="8" rx="1.6" />
+      <Line x1="12" y1="8" x2="12" y2="20.5" />
+      <Path d="M12 8H8.6a2.3 2.3 0 1 1 0-4.6C11 3.4 12 8 12 8Z" />
+      <Path d="M12 8h3.4a2.3 2.3 0 1 0 0-4.6C13 3.4 12 8 12 8Z" />
+    </Glyph>
+  );
+}
+
+/** Transactions — a receipt with its torn edge. */
+export function ReceiptIcon(props) {
+  return (
+    <Glyph {...props}>
+      <Path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3Z" />
+      <Line x1="9.2" y1="8" x2="14.8" y2="8" />
+      <Line x1="9.2" y1="12" x2="14.8" y2="12" />
+    </Glyph>
+  );
+}

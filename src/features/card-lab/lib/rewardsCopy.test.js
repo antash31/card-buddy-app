@@ -5,9 +5,13 @@ import {
   chargeView,
   conditionLines,
   exclusionLine,
+  headlineRate,
+  nothingEarnedLine,
+  notCountedLine,
   periodWords,
   rateFigure,
   routeView,
+  shortRate,
   timesBadge,
 } from './rewardsCopy';
 
@@ -186,5 +190,33 @@ describe('chargeView', () => {
       charge({ minFee: 100, maxFee: 1000, above: 10000, places: ['Fuel'], skip: { spend: 400000, period: 'year' } }),
     );
     noHardWords(view.lines);
+  });
+});
+
+describe('the short lines of the plain page', () => {
+  const points = { rewardType: 'points_per_unit', rate: 5, per: 100 };
+
+  test('a rate is one short phrase, and a shorter one for the right-hand side', () => {
+    expect(headlineRate({ rewardType: 'points_per_unit', rate: 2, per: 100 })).toBe('2 points per Rs.100');
+    expect(headlineRate({ rewardType: 'points_per_unit', rate: 1, per: 150 })).toBe('1 point per Rs.150');
+    expect(headlineRate({ rewardType: 'cashback_percent', rate: 5 })).toBe('5% back');
+    expect(shortRate(points)).toBe('5 per Rs.100');
+    expect(shortRate({ rewardType: 'cashback_percent', rate: 1.5 })).toBe('1.5% back');
+  });
+
+  test('what earns nothing is one line, without repeats, and long lists are cut', () => {
+    const one = (label, appliesTo = 'earning') => ({ id: label, label, channel: null, appliesTo });
+    expect(nothingEarnedLine([])).toBeNull();
+    expect(nothingEarnedLine([one('Rent'), one('Fuel'), one('Rent')])).toBe('Earns nothing on Rent and Fuel.');
+    expect(nothingEarnedLine([one('Rent', 'fee_waiver')])).toBeNull();
+    const many = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'].map((label) => one(label));
+    expect(nothingEarnedLine(many)).toBe('Earns nothing on A, B, C, D, E, F and 2 more.');
+  });
+
+  test('what does not count toward the yearly price is its own line', () => {
+    const waiver = [{ id: 'r', label: 'Rent', channel: null, appliesTo: 'fee_waiver' }];
+    expect(notCountedLine(waiver)).toBe('These do not count toward skipping the yearly price: Rent.');
+    expect(notCountedLine([{ id: 'x', label: 'Fuel', channel: null, appliesTo: 'earning' }])).toBeNull();
+    noHardWords([headlineRate(points), nothingEarnedLine([{ id: 'x', label: 'Fuel', channel: null, appliesTo: 'earning' }]), notCountedLine(waiver)]);
   });
 });

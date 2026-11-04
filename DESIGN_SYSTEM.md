@@ -326,6 +326,20 @@ picker for look and gradient. `FluidGradient` is a base colour with radial bloom
 than its frame and turned about once a minute so the colours wander; swatches and reduced motion get a
 still one. The choice is stored on the device (`settingsStore.profileLook`, `profileGradient`).
 
+### Card page — plain rows (`card-lab/Minimal`)
+The card page is the card (which carries its own name; no title above it), the tabs, and plain content: a
+small muted label, one big line, and rows with a hairline between them (what it is on the left, its figure
+on the right). No boxes inside the page. Rewards: the everyday rate as the one big line, better rates as rows
+with their multiple, limits, one line for what earns nothing, how the reward is spent. Transactions: one row
+per buy. Benefits: the price as the one big line, other charges as rows, then milestones, gifts, lounges
+and the rest as rows.
+
+### Card page tabs — `card-lab/CardTabs`
+Rewards, Transactions and Benefits (price, milestones, gifts, lounges, other charges) as one rectangular
+segmented control: an icon over each label, and a single blue rectangle that slides to the open tab on a
+spring. Each tab's icon and label colour follow the rectangle as it passes, so nothing is ever dark on dark
+mid-slide. The content under it eases in when a tab opens.
+
 ### Card row — `card-nest/WalletStack`
 Cards in a horizontally snapping row that pulls focus from one card to the next. Everything is a function
 of the scroll position. The front card is sharp, lifted and casts the shadow; neighbours are smaller

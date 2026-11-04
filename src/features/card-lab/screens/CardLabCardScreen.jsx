@@ -1,13 +1,14 @@
 // #genai: One card's page, in three tabs:
 //   Rewards       how it earns, where it earns more, limits, what earns nothing, spending points
-//   Fees & perks  what it costs, prizes, gifts, lounges, other free things, and every other charge
 //   Transactions  the latest tracked buys on this card
+//   Benefits      what it costs, milestones and prizes, gifts, lounges, other free things, every other charge
 //
 // The page states the rules; it never says how far along someone is. Hard words are explained once,
 // under the first thing that uses them (see `cardView`). Removing the card is the last thing on the page.
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Text, View } from 'react-native';
+import { useWindowDimensions, View } from 'react-native';
+import Animated, { FadeInDown } from 'react-native-reanimated';
 
 import { IconButton } from '@/components/actions/IconButton';
 import { SecondaryButton } from '@/components/actions/SecondaryButton';
@@ -21,13 +22,11 @@ import { useRemoveCard } from '@/features/card-nest/hooks/useNest';
 import { useTheme } from '@/providers/ThemeProvider';
 
 import { CardTabs } from '../components/CardTabs';
-import { ChargesSection } from '../components/ChargesSection';
-import { CostCard } from '../components/CostCard';
-import { LabSection } from '../components/LabSection';
+import { BenefitsPanel } from '../components/BenefitsPanel';
 import { RewardsPanel } from '../components/RewardsPanel';
 import { TransactionsPanel } from '../components/TransactionsPanel';
 import { useCardDetails, useCardLab } from '../hooks/useCardLab';
-import { SOURCE_NOTE, cardView } from '../lib/cardLabCopy';
+import { cardView } from '../lib/cardLabCopy';
 
 function BackButton() {
   const router = useRouter();
@@ -45,6 +44,7 @@ function BackButton() {
 export function CardLabCardScreen() {
   const theme = useTheme();
   const router = useRouter();
+  const { width: screenWidth } = useWindowDimensions();
   const { userCardId } = useLocalSearchParams();
   const lab = useCardLab();
   const details = useCardDetails(userCardId);
@@ -79,40 +79,47 @@ export function CardLabCardScreen() {
   }
 
   const view = cardView(card);
+  // The same space AppScreen puts between its children, so a panel reads like the page around it.
+  const panelStyle = { gap: theme.spacing.lg + theme.spacing.xs };
 
   return (
     <AppScreen>
       <BackButton />
-      <ScreenHeader title={card.cardName} titleLines={3} />
-
-      <View style={{ alignItems: 'flex-start' }}>
-        <CardArt width={260} bank={card.bank} network={card.network} title={card.cardName} subtitle={card.bank} />
+      {/* The card carries its own name and bank; saying them again as a title would be the third time. */}
+      <View style={{ alignItems: 'center' }}>
+        <CardArt
+          width={Math.min(300, Math.round(screenWidth * 0.78))}
+          bank={card.bank}
+          network={card.network}
+          title={card.cardName}
+          subtitle={card.bank}
+          accessibilityLabel={`${card.cardName}, ${card.bank}`}
+        />
       </View>
 
       {lab.error ? <FormBanner message={lab.error.message} /> : null}
 
       <CardTabs value={tab} onChange={setTab} />
 
-      {tab === 'rewards' ? <RewardsTab details={details} /> : null}
-
-      {tab === 'fees' ? (
-        <>
-          <CostCard cost={view.cost} />
-
-          {view.sections.map((section) => (
-            <LabSection key={section.key} section={section} />
-          ))}
-
-          {view.missing ? <Text style={[theme.textStyles.body, { color: theme.colors.textMuted }]}>{view.missing}</Text> : null}
-
-          {details.data ? <ChargesSection charges={details.data.charges} /> : null}
-          {details.error && !details.data ? <FormBanner message={details.error.message} /> : null}
-
-          <Text style={[theme.textStyles.caption, { color: theme.colors.textMuted }]}>{SOURCE_NOTE}</Text>
-        </>
+      {/* Each tab's content eases in when it opens, so the switch reads as one movement with the tab. */}
+      {tab === 'rewards' ? (
+        <Animated.View key="rewards" entering={FadeInDown.duration(240)} style={panelStyle}>
+          <RewardsTab details={details} />
+        </Animated.View>
       ) : null}
 
-      {tab === 'transactions' ? <TransactionsPanel userCardId={card.userCardId} /> : null}
+      {tab === 'transactions' ? (
+        <Animated.View key="transactions" entering={FadeInDown.duration(240)} style={panelStyle}>
+          <TransactionsPanel userCardId={card.userCardId} />
+        </Animated.View>
+      ) : null}
+
+      {tab === 'benefits' ? (
+        <Animated.View key="benefits" entering={FadeInDown.duration(240)} style={panelStyle}>
+          <BenefitsPanel view={view} details={details.data} />
+          {details.error && !details.data ? <FormBanner message={details.error.message} /> : null}
+        </Animated.View>
+      ) : null}
 
       <RemoveCard card={card} />
     </AppScreen>

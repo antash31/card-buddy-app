@@ -66,6 +66,21 @@ export function rateFigure(group) {
   return { figure: `${plainNumber(group.rate)}%`, unit: 'back' };
 }
 
+/** The rate as one short phrase: "2 points per Rs.100", "5% back". */
+export function headlineRate(group) {
+  if (group.rewardType === 'points_per_unit') {
+    const points = plainNumber(group.rate);
+    return `${points} ${Number(group.rate) === 1 ? 'point' : 'points'}${group.per ? ` per ${rupees(group.per)}` : ''}`;
+  }
+  return `${plainNumber(group.rate)}% back`;
+}
+
+/** The same, shorter, for the right-hand side of a row: "5 per Rs.100", "5% back". */
+export function shortRate(group) {
+  if (group.rewardType === 'points_per_unit') return `${plainNumber(group.rate)}${group.per ? ` per ${rupees(group.per)}` : ''}`;
+  return `${plainNumber(group.rate)}% back`;
+}
+
 /** "10x" for ten times the everyday rate, null when it is not meaningfully more. */
 export function timesBadge(group) {
   if (!group.times || group.times < 1.1) return null;
@@ -154,6 +169,24 @@ export function exclusionLine(exclusion) {
   if (exclusion.appliesTo === 'fee_waiver') return `${base} (does not count toward skipping the yearly price)`;
   if (exclusion.appliesTo === 'both') return `${base} (earns nothing and does not count toward skipping the yearly price)`;
   return base;
+}
+
+const MAX_LISTED = 6;
+
+/** Everything that earns nothing, as one line: "Rent, Fuel and Wallets". Null when there is nothing. */
+export function nothingEarnedLine(exclusions) {
+  const labels = [...new Set(exclusions.filter((each) => each.appliesTo !== 'fee_waiver').map((each) => exclusionLine({ ...each, appliesTo: 'earning' })))];
+  if (labels.length === 0) return null;
+  const shown = labels.slice(0, MAX_LISTED);
+  const more = labels.length - shown.length;
+  return `Earns nothing on ${joinWords(more > 0 ? [...shown, `${more} more`] : shown)}.`;
+}
+
+/** What does not count toward skipping the yearly price. Null when there is nothing. */
+export function notCountedLine(exclusions) {
+  const labels = [...new Set(exclusions.filter((each) => each.appliesTo === 'fee_waiver' || each.appliesTo === 'both').map((each) => `${each.label}${each.channel ? `, when you pay through ${each.channel}` : ''}`))];
+  if (labels.length === 0) return null;
+  return `These do not count toward skipping the yearly price: ${joinWords(labels.slice(0, MAX_LISTED))}.`;
 }
 
 /** What one point is worth on a route: "1 point = Rs.0.30" or "Up to 1 point = Rs.1". */

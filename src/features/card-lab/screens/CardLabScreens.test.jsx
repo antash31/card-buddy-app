@@ -134,13 +134,13 @@ beforeEach(() => {
 describe('a card’s page', () => {
   test('shows the price, the sections with words explained, and what it could not find', () => {
     wrap(<CardLabCardScreen />);
-    fireEvent.press(screen.getByLabelText('Fees & perks'));
+    fireEvent.press(screen.getByLabelText('Benefits'));
     expect(screen.getAllByLabelText('Rs.5,900 a year').length).toBeGreaterThan(0);
     expect(screen.getByText('You pay this every year. Spending more does not change it.')).toBeTruthy();
     expect(screen.getByText('Prizes for spending')).toBeTruthy();
     expect(screen.getByText('Lounges')).toBeTruthy();
-    expect(screen.getByText(/^A lounge is a quiet room/)).toBeTruthy();
-    expect(screen.getByText(/^Points are like tickets/)).toBeTruthy();
+    expect(screen.getByText(/A lounge is a quiet room/)).toBeTruthy();
+    expect(screen.getByText(/Points are like tickets/)).toBeTruthy();
     expect(screen.getByText('This ends on 31 December 2026.')).toBeTruthy();
     expect(screen.getByText('We are still checking the rules for this.')).toBeTruthy();
     expect(screen.getByText('We could not find gifts for this card yet.')).toBeTruthy();
@@ -158,7 +158,7 @@ describe('a card’s page', () => {
   test('never calls an unknown price free', () => {
     mockParams = { userCardId: 'u2' };
     wrap(<CardLabCardScreen />);
-    fireEvent.press(screen.getByLabelText('Fees & perks'));
+    fireEvent.press(screen.getByLabelText('Benefits'));
     expect(screen.getAllByText('Not known yet').length).toBeGreaterThan(0);
     expect(screen.queryByText(/free to keep/i)).toBeNull();
   });
@@ -177,19 +177,25 @@ describe('removing a card', () => {
 });
 
 describe('a card’s tabs', () => {
-  test('opens on Rewards: the 5x places, the everyday rate, limits and what earns nothing', () => {
+  test('opens on Rewards: the everyday rate, the 5x places, limits and what earns nothing, in plain rows', () => {
     wrap(<CardLabCardScreen />);
+    expect(screen.getByLabelText('1% back on everything')).toBeTruthy();
     expect(screen.getByText('Swiggy and Zomato')).toBeTruthy();
-    expect(screen.getAllByText('5x')).toHaveLength(1);
-    expect(screen.getAllByText('On most buys').length).toBeGreaterThan(0);
+    expect(screen.getByText('5x')).toBeTruthy();
     expect(screen.getByText('You can earn at most Rs.500 each month.')).toBeTruthy();
-    expect(screen.getByText('\u2022  Fuel')).toBeTruthy();
-    expect(screen.getByText(/^Telecom/)).toBeTruthy();
+    expect(screen.getByText('Earns nothing on Fuel.')).toBeTruthy();
+    // A named place that earns the same as everything else is not worth a row.
+    expect(screen.queryByText(/Telecom/)).toBeNull();
   });
 
-  test('Fees & perks lists the other charges after the price and perks', () => {
+  test('the card is named once, by the card itself', () => {
     wrap(<CardLabCardScreen />);
-    fireEvent.press(screen.getByLabelText('Fees & perks'));
+    expect(screen.getAllByText('Atlas')).toHaveLength(1);
+  });
+
+  test('Benefits lists the other charges after the price and perks', () => {
+    wrap(<CardLabCardScreen />);
+    fireEvent.press(screen.getByLabelText('Benefits'));
     expect(screen.getByText('Forex markup')).toBeTruthy();
     expect(screen.getByText('3.5%')).toBeTruthy();
     expect(screen.getByText('Tax is added on top.')).toBeTruthy();
