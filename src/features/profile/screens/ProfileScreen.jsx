@@ -12,6 +12,7 @@ import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
 import { FluidGradient } from '@/components/brand/FluidGradient';
 import { GRADIENTS, LOOKS, gradientById } from '@/components/brand/gradients';
+import { Glass } from '@/components/surfaces/Glass';
 import { ActivityIcon, ArrowRightIcon, DeviceIcon, LogOutIcon, MoonIcon, NestIcon, ShieldIcon, SunIcon } from '@/components/icons';
 import { AppScreen } from '@/components/layout/AppScreen';
 import { PressableScale } from '@/components/motion/PressableScale';
@@ -22,11 +23,11 @@ import { useTheme } from '@/providers/ThemeProvider';
 import { useAuthStore } from '@/store/authStore';
 import { useSettingsStore } from '@/store/settingsStore';
 
-const PAD = 12;
-const BANNER = 116;
-const AVATAR = 76;
-const RING = 4;
-const RADIUS = 34;
+const PAD = 14;
+const BANNER = 172;
+const AVATAR = 108;
+const RING = 6;
+const RADIUS = 40;
 const THEMES = [
   { value: 'system', label: 'System', Icon: DeviceIcon },
   { value: 'light', label: 'Light', Icon: SunIcon },
@@ -64,7 +65,7 @@ function inkFor(look, gradient, theme) {
       round: theme.colors.surfaceAlt,
       onRound: theme.colors.text,
       roundBorder: theme.colors.border,
-      ring: theme.colors.surface,
+      ring: dark ? 'rgba(255,255,255,0.16)' : 'rgba(255,255,255,0.8)',
     };
   }
 
@@ -111,10 +112,10 @@ function Stat({ icon: Icon, value, label, ink }) {
   return (
     <View style={styles.stat} accessible accessibilityLabel={`${value} ${label}`}>
       <View style={styles.statValue}>
-        <Icon size={18} color={ink.fg} />
-        <Text style={[theme.textStyles.title, { color: ink.fg }]}>{value}</Text>
+        <Icon size={22} color={ink.fg} />
+        <Text style={[theme.textStyles.display, { color: ink.fg }]}>{value}</Text>
       </View>
-      <Text style={[theme.textStyles.caption, { color: ink.muted }]}>{label}</Text>
+      <Text style={[theme.textStyles.body, { color: ink.muted }]}>{label}</Text>
     </View>
   );
 }
@@ -179,7 +180,7 @@ export function ProfileScreen({ onClose }) {
         hitSlop={0}
         style={[styles.small, { borderColor: ink.control, backgroundColor: full ? 'rgba(255,255,255,0.12)' : theme.colors.surface }]}
       >
-        <current.Icon size={19} color={full ? ink.fg : theme.colors.text} />
+        <current.Icon size={22} color={full ? ink.fg : theme.colors.text} />
       </PressableScale>
     </View>
   );
@@ -188,13 +189,13 @@ export function ProfileScreen({ onClose }) {
     <View style={[styles.avatarRing, { backgroundColor: ink.ring }]}>
       {full ? (
         <View style={[styles.avatar, { backgroundColor: gradient.ink === 'dark' ? '#FFFFFF' : '#F6F1E4' }]}>
-          <Text style={[theme.textStyles.title, { color: '#0E1220' }]}>{initials}</Text>
+          <Text style={[theme.textStyles.display, { color: '#0E1220' }]}>{initials}</Text>
         </View>
       ) : (
         <View style={styles.avatar}>
           <FluidGradient colors={gradient.colors} width={AVATAR} height={AVATAR} animate={false} />
           <View style={styles.initials}>
-            <Text style={[theme.textStyles.title, { color: gradient.ink === 'dark' ? '#1B2233' : '#FFFFFF' }]}>{initials}</Text>
+            <Text style={[theme.textStyles.display, { color: gradient.ink === 'dark' ? '#1B2233' : '#FFFFFF' }]}>{initials}</Text>
           </View>
         </View>
       )}
@@ -211,7 +212,7 @@ export function ProfileScreen({ onClose }) {
       ) : null}
 
       <View style={[styles.identity, full && { paddingTop: 14 }, !full && { paddingTop: AVATAR / 2 + RING + 8 }]}>
-        <Text numberOfLines={2} style={[theme.textStyles.title, { color: ink.fg }]}>
+        <Text numberOfLines={2} style={[theme.textStyles.display, { color: ink.fg }]}>
           {profile?.fullName ?? 'Account'}
         </Text>
         <Text numberOfLines={1} style={[theme.textStyles.body, { color: ink.muted }]}>
@@ -237,9 +238,9 @@ export function ProfileScreen({ onClose }) {
           style={[styles.cta, { backgroundColor: ink.cta }]}
         >
           <View style={[styles.ctaCircle, { backgroundColor: ink.ctaCircle }]}>
-            <ArrowRightIcon size={20} color={ink.onCtaCircle} />
+            <ArrowRightIcon size={24} color={ink.onCtaCircle} />
           </View>
-          <Text style={[theme.textStyles.bodyStrong, styles.ctaLabel, { color: ink.onCta }]}>Tracking</Text>
+          <Text style={[theme.textStyles.heading, styles.ctaLabel, { color: ink.onCta }]}>Tracking</Text>
         </PressableScale>
         <PressableScale
           accessibilityRole="button"
@@ -252,7 +253,7 @@ export function ProfileScreen({ onClose }) {
           hitSlop={0}
           style={[styles.round, { backgroundColor: ink.round, borderColor: ink.roundBorder }]}
         >
-          <LogOutIcon size={22} color={ink.onRound} />
+          <LogOutIcon size={26} color={ink.onRound} />
         </PressableScale>
       </View>
     </View>
@@ -273,16 +274,14 @@ export function ProfileScreen({ onClose }) {
           </View>
         </View>
       ) : (
-        <View style={[styles.card, { backgroundColor: theme.colors.surface, width: cardWidth }, theme.materials.shadow.md]}>
-          <View style={styles.clip}>
-            <View style={[styles.banner, { width: cardWidth - PAD * 2 }]}>
-              <FluidGradient colors={gradient.colors} width={cardWidth - PAD * 2} height={BANNER} />
-              <View style={styles.bannerControls}>{controls}</View>
-            </View>
-            <View style={styles.avatarSlot}>{avatar}</View>
-            {body}
+        <Glass variant="regular" radius={RADIUS} shadow="md" style={{ width: cardWidth }} contentStyle={{ padding: PAD }}>
+          <View style={[styles.banner, { width: cardWidth - PAD * 2 }]}>
+            <FluidGradient colors={gradient.colors} width={cardWidth - PAD * 2} height={BANNER} />
+            <View style={styles.bannerControls}>{controls}</View>
           </View>
-        </View>
+          <View style={styles.avatarSlot}>{avatar}</View>
+          {body}
+        </Glass>
       )}
 
       {customizing ? (
@@ -366,13 +365,13 @@ const styles = StyleSheet.create({
   },
   banner: {
     height: BANNER,
-    borderRadius: 24,
+    borderRadius: 28,
     overflow: 'hidden',
   },
   bannerControls: {
     position: 'absolute',
-    top: 12,
-    right: 12,
+    top: 14,
+    right: 14,
   },
   controls: {
     flexDirection: 'row',
@@ -380,24 +379,24 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   pill: {
-    height: 38,
-    paddingHorizontal: 16,
-    borderRadius: 19,
+    height: 44,
+    paddingHorizontal: 20,
+    borderRadius: 22,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },
   small: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },
   avatarSlot: {
     position: 'absolute',
-    left: PAD + 14,
+    left: PAD + 18,
     top: PAD + BANNER - AVATAR / 2 - RING,
   },
   avatarRing: {
@@ -427,6 +426,7 @@ const styles = StyleSheet.create({
     paddingTop: 8,
   },
   fullTop: {
+    paddingTop: 6,
     flexDirection: 'row',
     alignItems: 'flex-start',
     justifyContent: 'space-between',
@@ -435,13 +435,13 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(0,0,0,0.16)',
   },
   identity: {
-    gap: 4,
-    paddingBottom: 18,
+    gap: 6,
+    paddingBottom: 26,
   },
   stats: {
     flexDirection: 'row',
     borderTopWidth: StyleSheet.hairlineWidth,
-    paddingVertical: 18,
+    paddingVertical: 28,
   },
   stat: {
     flex: 1,
@@ -457,21 +457,21 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    paddingBottom: 4,
+    paddingBottom: 6,
   },
   cta: {
     flex: 1,
-    height: 60,
-    borderRadius: 30,
+    height: 72,
+    borderRadius: 36,
     flexDirection: 'row',
     alignItems: 'center',
-    paddingLeft: 9,
-    paddingRight: 56,
+    paddingLeft: 10,
+    paddingRight: 64,
   },
   ctaCircle: {
-    width: 42,
-    height: 42,
-    borderRadius: 21,
+    width: 52,
+    height: 52,
+    borderRadius: 26,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -480,9 +480,9 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   round: {
-    width: 60,
-    height: 60,
-    borderRadius: 30,
+    width: 72,
+    height: 72,
+    borderRadius: 36,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
