@@ -309,12 +309,14 @@ bottom room to leave. From Cards a tool is pushed, between tools it replaces, so
 
 ### Card row — `card-nest/WalletStack`
 Cards in a horizontally snapping row that pulls focus from one card to the next. Everything is a function
-of the scroll position: the front card is sharp, lifted and level; neighbours are smaller, lower, turned
-toward it, swaying a few degrees and softened with depth-of-field blur (`expo-blur`, intensity animated)
-that clears as they arrive; they are drawn in toward the centre so each shows about a third of itself.
-Behind the row a radial wash of the card's own tone crossfades with the swipe. The card's name sinks out of
-sight as it leaves and rises into place as the next arrives; the dots stretch with the scroll. Tap a
-neighbour to glide to it, tap the centre card to open it. Past eight cards the dots become a count.
+of the scroll position. The front card is sharp, lifted and casts the shadow; neighbours are smaller
+(`SIDE_SCALE`), lower, dimmer and softened with depth-of-field blur that clears as they arrive (the blur
+layer is fully transparent at rest). Nothing turns: a shrinking neighbour is drawn in only by the room its
+shrinking frees, less `CLEAR` (22pt), so the gap between cards holds steady through a swipe and never
+closes. A band of light lies across each card and glides over it as the row moves. Behind the row a radial
+wash of the card's own tone crossfades with the swipe. The card's name sinks out as it leaves and rises in
+as the next arrives; the dots stretch with the scroll. Tap a neighbour to glide to it, tap the centre card
+to open it. Past eight cards the dots become a count.
 
 ### Brand — `brand/`
 `BrandMark` (lit blue card in front of a glass plate + wordmark), `CardArt`.
