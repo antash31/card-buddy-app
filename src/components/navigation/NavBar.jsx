@@ -33,7 +33,7 @@ import Svg, { G, Path } from 'react-native-svg';
 import { PressableScale } from '@/components/motion/PressableScale';
 import { useReduceMotion } from '@/hooks/useMotionPreferences';
 import { useTheme } from '@/providers/ThemeProvider';
-import { springs, timings } from '@/theme/motion';
+import { timings } from '@/theme/motion';
 
 import {
   BAR_HEIGHT,
@@ -49,6 +49,8 @@ import {
 
 const GUTTER = 12;
 const AnimatedPath = Animated.createAnimatedComponent(Path);
+// The bubble rising out of its notch: quick, with a touch of overshoot.
+const RISE = { dampingRatio: 0.78, duration: 280 };
 
 export function NavBar() {
   const theme = useTheme();
@@ -91,31 +93,31 @@ export function NavBar() {
 
     if (active < 0) {
       // Back to Cards: the bubble drains and the notch closes behind it.
-      bubble.value = withTiming(0, { duration: 160, easing: Easing.in(Easing.cubic) });
-      depth.value = withSequence(withTiming(1.2, { duration: 140 }), withTiming(0, { duration: 260, easing: out }));
-      wide.value = withTiming(1, { duration: 200 });
+      bubble.value = withTiming(0, { duration: 100, easing: Easing.in(Easing.cubic) });
+      depth.value = withSequence(withTiming(1.2, { duration: 80 }), withTiming(0, { duration: 160, easing: out }));
+      wide.value = withTiming(1, { duration: 140 });
     } else if (before < 0) {
       // From Cards: the notch opens where the tool is and the bubble rises out of it.
       pos.value = active;
       wide.value = 1;
-      depth.value = withTiming(1, { duration: 300, easing: out });
-      bubble.value = withDelay(140, withSpring(1, springs.liquid));
+      depth.value = withTiming(1, { duration: 180, easing: out });
+      bubble.value = withDelay(80, withSpring(1, RISE));
     } else {
-      // Tool to tool: drain, run, rise (timeline in the header).
+      // Tool to tool: drain, run, rise (timeline in the header). About 0.4 seconds end to end.
       bubble.value = withSequence(
-        withTiming(0, { duration: 150, easing: Easing.in(Easing.cubic) }),
-        withDelay(330, withSpring(1, springs.liquid)),
+        withTiming(0, { duration: 90, easing: Easing.in(Easing.cubic) }),
+        withDelay(170, withSpring(1, RISE)),
       );
       depth.value = withSequence(
-        withTiming(1.2, { duration: 150 }),
-        withTiming(0.3, { duration: 200, easing: inOut }),
-        withDelay(150, withTiming(1, { duration: 200, easing: out })),
+        withTiming(1.2, { duration: 90 }),
+        withTiming(0.3, { duration: 120, easing: inOut }),
+        withDelay(80, withTiming(1, { duration: 130, easing: out })),
       );
       wide.value = withSequence(
-        withDelay(120, withTiming(2.1, { duration: 230, easing: inOut })),
-        withDelay(150, withTiming(1, { duration: 200, easing: out })),
+        withDelay(60, withTiming(2.1, { duration: 130, easing: inOut })),
+        withDelay(80, withTiming(1, { duration: 130, easing: out })),
       );
-      pos.value = withDelay(110, withTiming(active, { duration: 400, easing: inOut }));
+      pos.value = withDelay(60, withTiming(active, { duration: 230, easing: inOut }));
     }
   }, [active, pos, depth, wide, bubble, reduceMotion]);
 

@@ -308,11 +308,13 @@ visible. The bar shows on Cards and the four tools only; `NavReserveContext` tel
 bottom room to leave. From Cards a tool is pushed, between tools it replaces, so back always means Cards.
 
 ### Card row — `card-nest/WalletStack`
-Cards in a horizontally snapping row, the centre one in front and its neighbours turned toward it
-(perspective `rotateY`, scale, height and brightness are functions of the scroll position, not of taps).
-A neighbour shows about a third of itself, so it is a target and a hint; tap it to glide there, tap the
-centre card to open it. The card's name crossfades and the dots stretch with the scroll; past eight cards
-the dots become a count.
+Cards in a horizontally snapping row that pulls focus from one card to the next. Everything is a function
+of the scroll position: the front card is sharp, lifted and level; neighbours are smaller, lower, turned
+toward it, swaying a few degrees and softened with depth-of-field blur (`expo-blur`, intensity animated)
+that clears as they arrive; they are drawn in toward the centre so each shows about a third of itself.
+Behind the row a radial wash of the card's own tone crossfades with the swipe. The card's name sinks out of
+sight as it leaves and rises into place as the next arrives; the dots stretch with the scroll. Tap a
+neighbour to glide to it, tap the centre card to open it. Past eight cards the dots become a count.
 
 ### Brand — `brand/`
 `BrandMark` (lit blue card in front of a glass plate + wordmark), `CardArt`.
