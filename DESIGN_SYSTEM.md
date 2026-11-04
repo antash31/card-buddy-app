@@ -321,8 +321,7 @@ of it is ever above the screen. The navigation bar steps out of the way while th
 The account page is a profile card in two looks and six fluid gradients. **Banner**: a light card with the
 gradient as a banner and the initials avatar (itself a slice of the gradient) standing on its edge. **Full**:
 the whole card is the gradient, with white (or, on Mist, dark) type. The card holds the name, three numbers
-about the wallet (cards, banks, networks) and our buttons: Tracking (the wide pill),
-Sign out (a round button beside it), the theme (cycles System, Light, Dark) and Customize, which opens the
+about the wallet (cards, banks, networks) and our buttons: Tracking and Sign out (two full-width, labelled pills, one above the other, easy to read and hit), the theme (cycles System, Light, Dark) and Customize, which opens the
 picker for look and gradient. `FluidGradient` is a base colour with radial blooms of the others, drawn larger
 than its frame and turned about once a minute so the colours wander; swatches and reduced motion get a
 still one. The choice is stored on the device (`settingsStore.profileLook`, `profileGradient`).

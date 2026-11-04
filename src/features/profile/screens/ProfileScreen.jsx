@@ -13,7 +13,7 @@ import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { FluidGradient } from '@/components/brand/FluidGradient';
 import { GRADIENTS, LOOKS, gradientById } from '@/components/brand/gradients';
 import { Glass } from '@/components/surfaces/Glass';
-import { ActivityIcon, DeviceIcon, LogOutIcon, MoonIcon, NestIcon, ShieldIcon, SunIcon } from '@/components/icons';
+import { ActivityIcon, DeviceIcon, MoonIcon, NestIcon, ShieldIcon, SunIcon } from '@/components/icons';
 import { AppScreen } from '@/components/layout/AppScreen';
 import { PressableScale } from '@/components/motion/PressableScale';
 import { Reveal } from '@/components/motion/Reveal';
@@ -242,9 +242,9 @@ export function ProfileScreen({ onClose }) {
           scaleTo={0.94}
           dimTo={0.88}
           hitSlop={0}
-          style={[styles.round, { backgroundColor: ink.round, borderColor: ink.roundBorder }]}
+          style={[styles.secondary, { backgroundColor: ink.round, borderColor: ink.roundBorder }]}
         >
-          <LogOutIcon size={24} color={ink.onRound} />
+          <Text style={[theme.textStyles.bodyStrong, { color: ink.onRound }]}>Sign out</Text>
         </PressableScale>
       </View>
     </View>
@@ -444,23 +444,20 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 7,
   },
+  // The two buttons sit one above the other, each the full width of the card, so they are easy to see and hit.
   ctaRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
+    gap: 12,
     paddingBottom: 6,
   },
   cta: {
-    flex: 1,
-    height: 56,
-    borderRadius: 28,
+    height: 60,
+    borderRadius: 30,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  round: {
-    width: 56,
-    height: 56,
-    borderRadius: 28,
+  secondary: {
+    height: 60,
+    borderRadius: 30,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
