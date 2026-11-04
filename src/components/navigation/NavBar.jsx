@@ -1,4 +1,4 @@
-// #genai: The navigation bar — four tools on a slab bent into an arch, with the open tool standing out of
+// #genai: The navigation bar — four tools on a bar bent into an arch, with the open tool standing out of
 // a notch in its top edge.
 //
 // Changing tool is one piece of liquid, not a highlight jumping between icons:
@@ -10,11 +10,7 @@
 // and the outline is rebuilt from them on the UI thread every frame (`barPath`). Interrupt it with another
 // tap and each value carries on from where it is.
 //
-// The bar is a little 3D: a darker slab sits just below the face so the edge and the notch have thickness,
-// the face is lit from above with a bright rim, and the bubble is shaded like a bead with a highlight.
-//
 // Labels stay visible: this is opened at a counter, and four unlabelled glyphs ask for a legend.
-import { LinearGradient as BubbleGradient } from 'expo-linear-gradient';
 import { usePathname, useRouter } from 'expo-router';
 import { useEffect, useMemo, useRef } from 'react';
 import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
@@ -32,7 +28,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Svg, { Defs, G, LinearGradient, Path, Stop } from 'react-native-svg';
+import Svg, { G, Path } from 'react-native-svg';
 
 import { PressableScale } from '@/components/motion/PressableScale';
 import { useReduceMotion } from '@/hooks/useMotionPreferences';
@@ -52,7 +48,6 @@ import {
 } from './navItems';
 
 const GUTTER = 12;
-const SLAB = 6;
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 
 export function NavBar() {
@@ -162,28 +157,12 @@ export function NavBar() {
     >
       <View pointerEvents="box-none" style={[styles.body, { top: BAR_POP, height: bodyHeight }]}>
         <Svg width={width} height={bodyHeight} style={StyleSheet.absoluteFill} pointerEvents="none">
-          <Defs>
-            <LinearGradient id="face" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2={BAR_THICKNESS + BAR_RISE}>
-              <Stop offset="0" stopColor={theme.colors.surface} />
-              <Stop offset="1" stopColor={theme.colors.surfaceAlt} />
-            </LinearGradient>
-            <LinearGradient id="rim" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2={BAR_THICKNESS + BAR_RISE}>
-              <Stop offset="0" stopColor={theme.colors.surface} stopOpacity="1" />
-              <Stop offset="0.5" stopColor={theme.colors.border} stopOpacity="1" />
-              <Stop offset="1" stopColor={theme.colors.borderStrong} stopOpacity="1" />
-            </LinearGradient>
-          </Defs>
-
           {/* Cast shadow: the outline again, wider and fainter, well below. */}
           <G transform="translate(0 16)">
             <AnimatedPath animatedProps={outlineProps} fill={shadow} fillOpacity={0.05} stroke={shadow} strokeOpacity={0.03} strokeWidth={22} strokeLinejoin="round" />
             <AnimatedPath animatedProps={outlineProps} fill={shadow} fillOpacity={0.07} stroke={shadow} strokeOpacity={0.05} strokeWidth={10} strokeLinejoin="round" />
           </G>
-          {/* The slab: the bar's thickness, seen under its lit face. It follows the notch too. */}
-          <G transform={`translate(0 ${SLAB})`}>
-            <AnimatedPath animatedProps={outlineProps} fill={theme.colors.borderStrong} />
-          </G>
-          <AnimatedPath animatedProps={outlineProps} fill="url(#face)" stroke="url(#rim)" strokeWidth={1.2} />
+          <AnimatedPath animatedProps={outlineProps} fill={theme.colors.surface} stroke={theme.colors.border} strokeWidth={1} />
         </Svg>
 
         {NAV_ITEMS.map((item, index) => (
@@ -200,18 +179,8 @@ export function NavBar() {
           />
         ))}
 
-        {/* Shadow on the outer view, clipping on the inner one. */}
-        <Animated.View pointerEvents="none" style={[styles.bubble, theme.materials.shadow.sm, bubbleStyle]}>
-          <View style={styles.bead}>
-            <BubbleGradient
-              colors={theme.materials.button.gradient}
-              start={{ x: 0.3, y: 0 }}
-              end={{ x: 0.7, y: 1 }}
-              style={StyleSheet.absoluteFill}
-            />
-            <View style={styles.highlight} />
-            <ShownIcon size={24} color={theme.colors.onPrimary} strokeWidth={2.1} />
-          </View>
+        <Animated.View pointerEvents="none" style={[styles.bubble, { backgroundColor: theme.colors.primary }, theme.materials.shadow.sm, bubbleStyle]}>
+          <ShownIcon size={24} color={theme.colors.onPrimary} strokeWidth={2.1} />
         </Animated.View>
       </View>
     </Animated.View>
@@ -280,23 +249,8 @@ const styles = StyleSheet.create({
     width: BUBBLE,
     height: BUBBLE,
     borderRadius: BUBBLE / 2,
-  },
-  bead: {
-    flex: 1,
-    borderRadius: BUBBLE / 2,
-    overflow: 'hidden',
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  highlight: {
-    position: 'absolute',
-    top: 5,
-    left: 9,
-    width: 22,
-    height: 11,
-    borderRadius: 6,
-    backgroundColor: 'rgba(255,255,255,0.3)',
-    transform: [{ rotate: '-24deg' }],
   },
   item: {
     position: 'absolute',

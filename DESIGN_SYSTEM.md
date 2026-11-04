@@ -296,13 +296,14 @@ a feature.
 | `Skeleton`, `ScreenSkeleton`, `WalletSkeleton` | Placeholders in the shape of what is loading (a breathing ink wash, all blocks in step). Used instead of a spinner for every screen-level load; reduced motion holds them still |
 
 ### Navigation — `navigation/NavBar`
-A slab bent into an arch (highest in the middle, rounded ends). The four tools — Audit, Finder, Credit,
+A bar bent into an arch (highest in the middle, rounded ends). The four tools — Audit, Finder, Credit,
 Points — sit on its centreline and tilt to follow it. The open tool is a blue **bubble** standing half out
 of a **notch** in the top edge. Changing tool is one piece of liquid: the bubble drains and the notch
 deepens, the notch stretches wide and shallow and runs along the arch, then narrows at the new tool and the
 bubble rises out of it. Four shared values (notch position, depth, width, bubble) drive it and the outline
-is rebuilt each frame on the UI thread (`barPath`). Slightly 3D: a darker slab under the lit face gives the
-edge and the notch thickness, with a bright rim and a beaded, highlighted bubble. Labels are always
+is rebuilt each frame on the UI thread (`barPath`). The bar and bubble are flat: one fill and a hairline, a soft cast
+shadow. The notch is a half-circle with filleted shoulders; the side items sit far enough in that their
+notch curves the same as the middle ones. Labels are always
 visible. The bar shows on Cards and the four tools only; `NavReserveContext` tells `AppScreen` how much
 bottom room to leave. From Cards a tool is pushed, between tools it replaces, so back always means Cards.
 

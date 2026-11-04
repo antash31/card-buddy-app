@@ -34,12 +34,21 @@ export const BAR_SHADOW = 24;
 export const BAR_HEIGHT = BAR_POP + BAR_THICKNESS + BAR_RISE + BAR_SHADOW;
 /** Space a scrolling screen leaves under its content so the last row clears the bar. */
 export const BAR_RESERVE = BAR_THICKNESS + BAR_RISE + BAR_SHADOW + 36;
-const CAP_INSET = 6;
-const SAMPLES = 90;
+const SAMPLES = 150;
 
-/** The notch the bubble sits in: how deep and how wide (half-width) it is at rest. */
+/**
+ * The notch the bubble sits in, drawn as two arcs that meet tangentially: a round bottom (a circle a
+ * little bigger than the bubble, so a ring of gap shows all the way round) and, where it meets the edge,
+ * a rounded shoulder curving the other way. Nothing in it is a corner or a straight line.
+ */
 export const NOTCH_DEPTH = 32;
-export const NOTCH_HALF = 38;
+const BOTTOM_R = 31;
+const SHOULDER_R = 18;
+const BOTTOM_CY = NOTCH_DEPTH - BOTTOM_R;
+/** Where the shoulder meets the top edge: the notch's half-width at rest. */
+export const NOTCH_HALF = Math.sqrt((BOTTOM_R + SHOULDER_R) ** 2 - (SHOULDER_R - BOTTOM_CY) ** 2);
+/** Where the two arcs meet. */
+const JOIN_X = (NOTCH_HALF * BOTTOM_R) / (BOTTOM_R + SHOULDER_R);
 export const BUBBLE = 52;
 
 /**
@@ -48,10 +57,13 @@ export const BUBBLE = 52;
  */
 export function notchDent(dx, depth, wide) {
   'worklet';
-  const half = NOTCH_HALF * wide;
-  const t = Math.abs(dx) / half;
-  if (t >= 1 || depth <= 0) return 0;
-  return depth * NOTCH_DEPTH * Math.pow(1 - t * t, 1.25);
+  if (depth <= 0) return 0;
+  // Stretch the resting profile sideways by `wide` and downward by `depth`; it stays smooth either way.
+  const x = Math.abs(dx) / wide;
+  let y = 0;
+  if (x <= JOIN_X) y = BOTTOM_CY + Math.sqrt(Math.max(BOTTOM_R * BOTTOM_R - x * x, 0));
+  else if (x < NOTCH_HALF) y = SHOULDER_R - Math.sqrt(Math.max(SHOULDER_R * SHOULDER_R - (NOTCH_HALF - x) ** 2, 0));
+  return depth * y;
 }
 
 /**
@@ -66,11 +78,16 @@ export function barGeometry(width, count = NAV_ITEMS.length) {
   const x1 = width - half;
   const span = (x1 - x0) / 2;
   const mid = width / 2;
-  const slot = (width - CAP_INSET * 2) / count;
+  // The first and last items sit far enough in that their notch lies fully on the top edge, never
+  // over the rounded ends — so every tool, side ones included, gets the same curve.
+  // A few points more cover the shift of the top-edge point along the tilt at the ends.
+  const firstCentre = half + NOTCH_HALF + 8;
+  const inset = (firstCentre - width / (2 * count)) / (1 - 1 / count);
+  const slot = (width - inset * 2) / count;
 
   function at(pos) {
     'worklet';
-    const x = CAP_INSET + slot * (pos + 0.5);
+    const x = inset + slot * (pos + 0.5);
     const u = (x - mid) / span;
     const y = half + BAR_RISE * u * u;
     const angle = Math.atan((2 * BAR_RISE * u) / span);
@@ -85,7 +102,10 @@ export function barGeometry(width, count = NAV_ITEMS.length) {
       const u = (x - mid) / span;
       const a = Math.atan((2 * BAR_RISE * u) / span);
       const px = x + half * Math.sin(a);
-      const py = half + BAR_RISE * u * u - half * Math.cos(a) + notchDent(px - nx, depth, wide);
+      // The notch fades out over the last stretch of the edge so a wide dip never leaves a step at the cap.
+      const edge = Math.min(px - x0, x1 - px) / 22;
+      const taper = edge >= 1 ? 1 : edge <= 0 ? 0 : edge * edge * (3 - 2 * edge);
+      const py = half + BAR_RISE * u * u - half * Math.cos(a) + notchDent(px - nx, depth, wide) * taper;
       d += `${i === 0 ? 'M' : 'L'}${px.toFixed(1)} ${py.toFixed(1)} `;
     }
     const aEnd = Math.atan((2 * BAR_RISE) / span);
