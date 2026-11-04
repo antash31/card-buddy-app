@@ -307,6 +307,16 @@ notch curves the same as the middle ones. Labels are always
 visible. The bar shows on Cards and the four tools only; `NavReserveContext` tells `AppScreen` how much
 bottom room to leave. From Cards a tool is pushed, between tools it replaces, so back always means Cards.
 
+### Account curtain — `profile/ProfileCurtain`
+The account is not a screen you navigate to. A blue bead hangs from the top of Cards on a thin cord, as if
+from the Dynamic Island, breathing softly and giving one small tug when the screen opens. Pull it down and
+the whole account page descends with it; push it up, tap the dimmed Cards below, or flick, and it goes back.
+One shared value (how far down the bead is) drives everything: the bead stretches as it moves, the cord
+lengthens, the page's bottom edge trails the bead and then rides with it, and Cards recede and dim behind.
+Release springs to the nearer end carrying the flick's speed (a fast flick decides on its own). Fully down,
+the bead sits on the page's edge as an up-arrow, still the handle. The navigation bar steps out of the way
+while the curtain is down (`curtainStore`). Reduced motion drops the stretch, tug and breathing.
+
 ### Card row — `card-nest/WalletStack`
 Cards in a horizontally snapping row that pulls focus from one card to the next. Everything is a function
 of the scroll position. The front card is sharp, lifted and casts the shadow; neighbours are smaller

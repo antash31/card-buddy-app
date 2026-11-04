@@ -6,6 +6,7 @@ import { StyleSheet, View } from 'react-native';
 import { NavBar } from '@/components/navigation/NavBar';
 import { NavReserveContext } from '@/components/navigation/NavReserveContext';
 import { BAR_RESERVE, showsNavBar } from '@/components/navigation/navItems';
+import { useCurtainStore } from '@/features/profile/store/curtainStore';
 import { ReminderSync } from '@/features/credit-health/components/ReminderSync';
 import { useTheme } from '@/providers/ThemeProvider';
 
@@ -13,10 +14,12 @@ export const unstable_settings = { initialRouteName: 'index' };
 
 export default function AppLayout() {
   const theme = useTheme();
-  const visible = showsNavBar(usePathname());
+  const onBarScreen = showsNavBar(usePathname());
+  // The bar steps out of the way while the account curtain covers the screen.
+  const curtainOpen = useCurtainStore((state) => state.open);
 
   return (
-    <NavReserveContext.Provider value={visible ? BAR_RESERVE : 0}>
+    <NavReserveContext.Provider value={onBarScreen ? BAR_RESERVE : 0}>
       <View style={styles.root}>
         <ReminderSync />
         <Stack
@@ -25,7 +28,7 @@ export default function AppLayout() {
             contentStyle: { backgroundColor: theme.colors.background },
           }}
         />
-        {visible ? <NavBar /> : null}
+        {onBarScreen && !curtainOpen ? <NavBar /> : null}
       </View>
     </NavReserveContext.Provider>
   );

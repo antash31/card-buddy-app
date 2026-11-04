@@ -23,6 +23,7 @@ jest.mock('expo-secure-store', () => ({
   deleteItemAsync: jest.fn(async () => undefined),
 }));
 jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush }) }));
+jest.mock('@/features/profile/components/ProfileCurtain', () => ({ ProfileCurtain: ({ children }) => children }));
 jest.mock('../hooks/useNest', () => ({ useMyCards: () => mockNest }));
 jest.mock('@/components/motion/Reveal', () => ({ Reveal: ({ children }) => children }));
 jest.mock('@/components/motion/PressableScale', () => {
@@ -42,11 +43,9 @@ beforeEach(() => {
   mockNest = settled([card]);
 });
 
-test('shows the title and the two header actions', () => {
+test('shows the title and the add action', () => {
   wrap(<CardNestScreen />);
   expect(screen.getByText('Cards')).toBeTruthy();
-  fireEvent.press(screen.getByLabelText('Account'));
-  expect(mockPush).toHaveBeenCalledWith('/profile');
   fireEvent.press(screen.getByLabelText('Add a card'));
   expect(mockPush).toHaveBeenCalledWith('/add-card');
 });

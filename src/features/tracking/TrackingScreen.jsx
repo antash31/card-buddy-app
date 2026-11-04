@@ -49,7 +49,7 @@ export default function TrackingScreen() {
   });
   const muted = theme.colors.textMuted;
   return <AppScreen refreshControl={<RefreshControl refreshing={query.isRefetching} onRefresh={refresh} />}>
-    <IconButton accessibilityLabel="Back to profile" icon={ArrowLeftIcon} onPress={() => router.push('/profile')} style={{ alignSelf: 'flex-start' }} />
+    <IconButton accessibilityLabel="Back" icon={ArrowLeftIcon} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} style={{ alignSelf: 'flex-start' }} />
     <ScreenHeader title="Transaction tracking" titleLines={2} />
     {message ? <FormBanner message={message} /> : null}
     {query.error ? <View style={{ gap: 8 }}><FormBanner message="Could not load connected accounts." /><SecondaryButton label="Retry accounts" onPress={refresh} /></View> : null}

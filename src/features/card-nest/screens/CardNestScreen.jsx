@@ -1,18 +1,19 @@
 // #genai: Home. Your cards in a row you swipe through. The four tools are the navigation bar.
 //
 // Tapping the centre card opens it; that page is where a card is read and where it is removed. The
-// header holds the two other places to go: the account, and adding a card.
+// header holds adding a card. The account is the bead hanging above the cards: pull it down.
 import { useRouter } from 'expo-router';
 import { RefreshControl, StyleSheet } from 'react-native';
 
 import { IconButton } from '@/components/actions/IconButton';
 import { PrimaryButton } from '@/components/actions/PrimaryButton';
 import { FormBanner } from '@/components/forms/FormBanner';
-import { PlusIcon, UserIcon } from '@/components/icons';
+import { PlusIcon } from '@/components/icons';
 import { AppScreen } from '@/components/layout/AppScreen';
 import { ScreenHeader } from '@/components/layout/ScreenHeader';
 import { Reveal } from '@/components/motion/Reveal';
 import { WalletSkeleton } from '@/components/motion/Skeleton';
+import { ProfileCurtain } from '@/features/profile/components/ProfileCurtain';
 import { useTheme } from '@/providers/ThemeProvider';
 import { stagger } from '@/theme/motion';
 
@@ -29,6 +30,7 @@ export function CardNestScreen() {
   const empty = nest.isSuccess && cards.length === 0;
 
   return (
+    <ProfileCurtain>
     <AppScreen
       refreshControl={
         <RefreshControl
@@ -42,10 +44,7 @@ export function CardNestScreen() {
       <ScreenHeader
         title="Cards"
         trailing={
-          <>
-            <IconButton accessibilityLabel="Account" icon={UserIcon} onPress={() => router.push('/profile')} />
-            <IconButton accessibilityLabel="Add a card" icon={PlusIcon} onPress={() => router.push('/add-card')} />
-          </>
+          <IconButton accessibilityLabel="Add a card" icon={PlusIcon} onPress={() => router.push('/add-card')} />
         }
       />
 
@@ -69,6 +68,7 @@ export function CardNestScreen() {
         </Reveal>
       ) : null}
     </AppScreen>
+    </ProfileCurtain>
   );
 }
 

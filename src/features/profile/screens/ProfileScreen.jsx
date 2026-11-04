@@ -1,12 +1,12 @@
-// #genai: Account: who is signed in, transaction tracking, appearance, sign out. Four things.
+// #genai: Account: who is signed in, transaction tracking, appearance, sign out. Four things. It lives
+// in the curtain that pulls down from the top of Cards; `onClose` puts the curtain away before leaving.
 import { useRouter } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { Chip } from '@/components/actions/Chip';
-import { IconButton } from '@/components/actions/IconButton';
 import { SecondaryButton } from '@/components/actions/SecondaryButton';
 import { ToolRow } from '@/components/actions/ToolRow';
-import { ArrowLeftIcon, DeviceIcon, MoonIcon, SunIcon } from '@/components/icons';
+import { DeviceIcon, MoonIcon, SunIcon } from '@/components/icons';
 import { AppScreen } from '@/components/layout/AppScreen';
 import { ScreenHeader } from '@/components/layout/ScreenHeader';
 import { Surface } from '@/components/surfaces/Surface';
@@ -21,7 +21,7 @@ const THEME_OPTIONS = [
   { value: 'dark', label: 'Dark', Icon: MoonIcon },
 ];
 
-export function ProfileScreen() {
+export function ProfileScreen({ onClose }) {
   const theme = useTheme();
   const router = useRouter();
   const user = useAuthStore((state) => state.user);
@@ -33,17 +33,17 @@ export function ProfileScreen() {
 
   return (
     <AppScreen>
-      <IconButton
-        accessibilityLabel="Back"
-        icon={ArrowLeftIcon}
-        onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
-        style={{ alignSelf: 'flex-start' }}
-      />
       <ScreenHeader title={profile?.fullName ?? 'Account'} titleLines={2} />
       <Text style={[theme.textStyles.body, { color: theme.colors.textMuted }]}>{user?.email ?? ''}</Text>
 
       <Surface padded={false}>
-        <ToolRow title="Transaction tracking" onPress={() => router.push('/tracking')} />
+        <ToolRow
+          title="Transaction tracking"
+          onPress={() => {
+            onClose?.();
+            router.push('/tracking');
+          }}
+        />
       </Surface>
 
       <View style={[styles.options, { gap: theme.spacing.sm }]}>
