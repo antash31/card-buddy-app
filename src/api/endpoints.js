@@ -48,6 +48,11 @@ export const endpoints = {
     balance: (userCardId) => `/points-bank/cards/${userCardId}/balance`,
   },
 
+  // best-use-of-points feature
+  bestPoints: {
+    overview: '/best-points',
+  },
+
   cardLab: {
     overview: '/card-lab',
     details: (userCardId) => `/card-lab/cards/${userCardId}/details`,

@@ -109,6 +109,9 @@ export function PointsBankScreen() {
 
       <PointsSummaryCard totals={totals} />
 
+      {/* best-use-of-points feature entry */}
+      <SecondaryButton label="Where to send your points" onPress={() => router.push('/best-points')} />
+
       <View style={{ gap: theme.spacing.md }}>
         <SectionLabel label="Your cards" count={cards.length} />
         {ordered.map((card, index) => (
