@@ -18,6 +18,7 @@ import { PrimaryButton } from '@/components/actions/PrimaryButton';
 import { SecondaryButton } from '@/components/actions/SecondaryButton';
 import { TextLink } from '@/components/actions/TextLink';
 import { FormBanner } from '@/components/forms/FormBanner';
+import { TextField } from '@/components/forms/TextField';
 import { ArrowLeftIcon, ArrowRightIcon } from '@/components/icons';
 import { AppScreen } from '@/components/layout/AppScreen';
 import { ScreenSkeleton } from '@/components/motion/Skeleton';
@@ -36,7 +37,7 @@ import { AuditCardRow } from '../components/AuditCardRow';
 import { AuditSummaryCard } from '../components/AuditSummaryCard';
 import { SpendSliders } from '../components/SpendSliders';
 import { useAnswerFact, useAudit, useSaveAudit } from '../hooks/useWallet';
-import { bandHint, PAY_MIX_OPTIONS } from '../lib/auditCopy';
+import { bandHint, incomeHelper, incomeText, parseIncome, PAY_MIX_OPTIONS } from '../lib/auditCopy';
 
 function BackButton() {
   const router = useRouter();
@@ -74,12 +75,15 @@ export function WalletAuditScreen() {
   const [monthly, setMonthly] = useState({});
   const [payMix, setPayMix] = useState('balanced');
   const [showMethod, setShowMethod] = useState(false);
+  const [income, setIncome] = useState('');
+  const [incomeError, setIncomeError] = useState(null);
   const seeded = useRef(false);
 
   // Seed the form from a saved audit exactly once, so a refetch never overwrites what is being edited.
   useEffect(() => {
     if (!audit.data || seeded.current) return;
     seeded.current = true;
+    setIncome(incomeText(audit.data.profile?.annualIncome));
     if (audit.data.inputs) {
       setMonthly(audit.data.inputs.monthly);
       setPayMix(audit.data.inputs.payMix);
@@ -91,11 +95,17 @@ export function WalletAuditScreen() {
   const total = useMemo(() => Object.values(monthly).reduce((sum, amount) => sum + (amount || 0), 0), [monthly]);
   const profile = audit.data?.profile;
 
-  const run = () =>
+  const run = () => {
+    const parsed = parseIncome(income);
+    if (parsed.error) {
+      setIncomeError(parsed.error);
+      return;
+    }
     save.mutate(
-      { monthly: Object.fromEntries(Object.entries(monthly).filter(([, amount]) => amount > 0)), payMix },
+      { monthly: Object.fromEntries(Object.entries(monthly).filter(([, amount]) => amount > 0)), payMix, annualIncome: parsed.value },
       { onSuccess: () => setMode('results') },
     );
+  };
 
   // ---- loading and dead ends ------------------------------------------------------------------
   if (audit.isPending || nest.isPending || mode === null) {
@@ -237,7 +247,17 @@ export function WalletAuditScreen() {
       <Reveal delay={stagger(4)} style={{ gap: theme.spacing.md }}>
         <SectionLabel label="From your profile" />
         <Surface contentStyle={{ gap: theme.spacing.md }}>
-          <Fact label="Annual income" value={profile?.incomeBand} />
+          <TextField
+            label="Yearly income"
+            value={income}
+            onChangeText={(next) => {
+              setIncome(next);
+              if (incomeError) setIncomeError(null);
+            }}
+            keyboardType="number-pad"
+            error={incomeError}
+            helperText={incomeHelper(profile?.incomeBand)}
+          />
           <Rule />
           <Fact label="Employment" value={profile?.employmentClass} />
         </Surface>

@@ -1,5 +1,5 @@
 /* global test, expect */
-import { bandHint, bandNote, formatPct, humanizeCode, pillVerdict, reasonText, VERDICTS } from './auditCopy';
+import { bandHint, bandNote, formatPct, humanizeCode, incomeHelper, incomeText, parseIncome, pillVerdict, reasonText, VERDICTS } from './auditCopy';
 
 const base = {
   reasonCode: 'adds_value',
@@ -130,4 +130,26 @@ test('a close verdict says when even the card’s best redemption route would no
   expect(text).toContain('Travel Smartbuy');
   expect(text).toContain('Rs.1,857');
   expect(reasonText({ ...card, betterRedemption: null })).not.toContain('Even at');
+});
+
+// ---- yearly income ----------------------------------------------------------------------------
+test('the income field starts from the saved figure, and from nothing when there is none', () => {
+  expect(incomeText(1800000)).toBe('1800000');
+  expect(incomeText(null)).toBe('');
+  expect(incomeText(undefined)).toBe('');
+});
+
+test('income: blank is "not entered", decoration is stripped, junk is an error', () => {
+  expect(parseIncome('')).toEqual({ value: null });
+  expect(parseIncome(' Rs. 18,00,000 ')).toEqual({ value: 1800000 });
+  expect(parseIncome('₹1800000')).toEqual({ value: 1800000 });
+  expect(parseIncome('18 lakh').error).toBeTruthy();
+  expect(parseIncome('18.5').error).toBeTruthy();
+  expect(parseIncome('5000').error).toMatch(/too low/);
+  expect(parseIncome('2000000000').error).toMatch(/too high/);
+});
+
+test('the income helper mentions the sign-up range when there is one', () => {
+  expect(incomeHelper('12L-25L')).toContain('12L-25L');
+  expect(incomeHelper(null)).toBe('Optional. Type your yearly income to the nearest rupee.');
 });

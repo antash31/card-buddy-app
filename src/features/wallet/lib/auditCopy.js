@@ -151,3 +151,31 @@ export function bandHint(band, total) {
   if (high !== null && total > high) return `Above the ${band} you chose at sign-up.`;
   return `In line with the ${band} you chose at sign-up.`;
 }
+
+// ---- yearly income ----------------------------------------------------------------------------
+
+const INCOME_MIN = 10_000;
+const INCOME_MAX = 1_000_000_000;
+
+/** The field's starting text: the saved income in plain digits, or empty. */
+export function incomeText(annualIncome) {
+  return annualIncome === null || annualIncome === undefined ? '' : String(annualIncome);
+}
+
+/** What was typed → `{ value }` (whole rupees, or null when blank) or `{ error }`. Accepts "Rs. 18,00,000". */
+export function parseIncome(text) {
+  const digits = String(text ?? '').replace(/rs\.?|₹|,|\s/gi, '');
+  if (digits === '') return { value: null };
+  if (!/^\d+$/.test(digits)) return { error: 'Enter your yearly income as a whole number of rupees.' };
+  const value = Number(digits);
+  if (value < INCOME_MIN) return { error: 'That looks too low for a yearly income.' };
+  if (value > INCOME_MAX) return { error: 'That income looks too high. Check the number.' };
+  return { value };
+}
+
+/** The line under the income field. */
+export function incomeHelper(band) {
+  return band
+    ? `Optional. You chose ${band} at sign-up; type the exact figure if you know it.`
+    : 'Optional. Type your yearly income to the nearest rupee.';
+}

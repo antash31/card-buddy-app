@@ -6,8 +6,9 @@ export function fetchAudit() {
   return apiClient.get(endpoints.wallet.audit);
 }
 
-export function saveAudit({ monthly, payMix }) {
-  return apiClient.put(endpoints.wallet.audit, { monthly, payMix });
+/** `annualIncome`: whole rupees to set it, `null` to clear it, left out to keep what is saved. */
+export function saveAudit({ monthly, payMix, annualIncome }) {
+  return apiClient.put(endpoints.wallet.audit, { monthly, payMix, ...(annualIncome === undefined ? {} : { annualIncome }) });
 }
 
 export function answerFact({ conditionKey, value, cardId }) {
