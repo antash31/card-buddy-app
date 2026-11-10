@@ -21,11 +21,11 @@ export function PointsSummaryCard({ totals }) {
     <Surface tone="glassTinted" shadow="lg" contentStyle={{ gap: theme.spacing.sm }}>
       <Text style={[theme.textStyles.micro, { color: theme.colors.primary }]}>Your points are worth</Text>
       {hasValue ? (
-        <View style={{ gap: 2 }}>
-          <Text style={[theme.textStyles.figure, { color: theme.colors.text }]}>
-            <Text style={[theme.textStyles.title, { color: theme.colors.textMuted }]}>up to </Text>
-            {formatRupeesWhole(atBest)}
-          </Text>
+        // Separate Text elements in a row, not one nested inside the other: a nested run with a smaller
+        // line height clips the larger figure's glyphs top and bottom on iOS and web.
+        <View style={{ flexDirection: 'row', alignItems: 'baseline', flexWrap: 'wrap', gap: theme.spacing.xs }}>
+          <Text style={[theme.textStyles.title, { color: theme.colors.textMuted }]}>up to</Text>
+          <Text style={[theme.textStyles.figure, { color: theme.colors.text }]}>{formatRupeesWhole(atBest)}</Text>
         </View>
       ) : (
         <Text style={[theme.textStyles.title, { color: theme.colors.text }]}>Nothing to value yet</Text>
