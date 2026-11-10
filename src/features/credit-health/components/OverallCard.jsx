@@ -33,10 +33,12 @@ export function OverallCard({ overall, cardsTotal, thresholdPct }) {
       <View style={{ gap: theme.spacing.sm }}>
         <Text style={[theme.textStyles.micro, { color: theme.colors.primary }]}>Across your cards</Text>
         {overall ? (
-          <Text style={[theme.textStyles.figure, { color: theme.colors.text }]}>
-            {formatPct(utilisationPct)}
-            <Text style={[theme.textStyles.title, { color: theme.colors.textMuted }]}> of your limits</Text>
-          </Text>
+          // Two Text elements in a row, not one nested in the other: a nested run with a smaller line
+          // height clips the larger figure's glyphs on iOS and web.
+          <View style={{ flexDirection: 'row', alignItems: 'baseline', flexWrap: 'wrap', gap: theme.spacing.xs }}>
+            <Text style={[theme.textStyles.figure, { color: theme.colors.text }]}>{formatPct(utilisationPct)}</Text>
+            <Text style={[theme.textStyles.title, { color: theme.colors.textMuted }]}>of your limits</Text>
+          </View>
         ) : (
           <Text style={[theme.textStyles.title, { color: theme.colors.text }]}>Nothing to measure yet</Text>
         )}
@@ -48,9 +50,9 @@ export function OverallCard({ overall, cardsTotal, thresholdPct }) {
           <UtilisationBar pct={overall.utilisationPct} thresholdPct={thresholdPct} />
           <Rule />
           <View style={{ gap: theme.spacing.sm }}>
+            <Line label="Use at most, in all" value={formatRupeesWhole(overall.ceiling)} />
             <Line label="Tracked this cycle" value={formatRupeesWhole(overall.totalSpent)} />
             <Line label="Combined limits" value={formatRupeesWhole(overall.totalLimit)} />
-            <Line label="30% ceiling" value={formatRupeesWhole(overall.ceiling)} />
           </View>
         </>
       ) : null}

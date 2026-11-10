@@ -38,6 +38,11 @@ export const STATUS_LABELS = {
   above: 'Over 30%',
 };
 
+/** Under the "Use at most" figure: where it comes from, so the number is never a mystery. */
+export function ceilingNote(card) {
+  return `30% of your ${formatRupeesWhole(card.profile.creditLimit)} limit, on the day the statement is made.`;
+}
+
 /** One or two sentences of guidance for a card. */
 export function adviceText(card) {
   switch (card.status) {
@@ -45,12 +50,11 @@ export function adviceText(card) {
       return 'Add this card’s credit limit to see how much of it is safe to use.';
 
     case 'limit_only':
-      return `Aim to keep each statement under ${formatRupeesWhole(card.ceiling)}. Add the statement date to see this cycle’s spend.`;
+      return 'Add the statement date to see how much of this you have used this cycle.';
 
     case 'within':
-      return card.headroom === 0
-        ? `You are right at the ${formatRupeesWhole(card.ceiling)} ceiling. Anything more tips it over.`
-        : `${formatRupeesWhole(card.headroom)} left before this card passes ${formatRupeesWhole(card.ceiling)}.`;
+      // "Use at most" and "Room left" already say it; a sentence repeating them is noise. Only the edge case adds something.
+      return card.headroom === 0 ? 'You are right at the ceiling. Anything more tips it over.' : '';
 
     case 'above':
       return `${formatRupeesWhole(-card.headroom)} over the ${formatRupeesWhole(card.ceiling)} ceiling. Paying about ${formatRupeesWhole(card.payDown)} before ${formatShortDate(card.cycle.end)} brings this statement back under 30%.`;

@@ -14,7 +14,7 @@ import { formatRupeesWhole } from '@/lib/money';
 import { useTheme } from '@/providers/ThemeProvider';
 import { stagger } from '@/theme/motion';
 
-import { adviceText, dueLine, formatPct, statementLine, STATUS_LABELS } from '../lib/creditCopy';
+import { adviceText, ceilingNote, dueLine, formatPct, statementLine, STATUS_LABELS } from '../lib/creditCopy';
 import { CreditProfileForm } from './CreditProfileForm';
 import { UtilisationBar } from './UtilisationBar';
 
@@ -76,13 +76,22 @@ export function CreditCardRow({ card, index, editing, saving, error, onEdit, onC
           <CreditProfileForm profile={card.profile} saving={saving} error={error} onSave={onSave} onCancel={onCancel} />
         ) : (
           <>
-            <Text style={[theme.textStyles.body, { color: theme.colors.textMuted }]}>{adviceText(card)}</Text>
+            {adviceText(card) ? (
+              <Text style={[theme.textStyles.body, { color: theme.colors.textMuted }]}>{adviceText(card)}</Text>
+            ) : null}
 
             {hasLimit ? (
+              <View style={{ gap: 2 }}>
+                <Text style={[theme.textStyles.micro, { color: theme.colors.textMuted }]}>Use at most</Text>
+                <Text style={[theme.textStyles.figure, { color: theme.colors.text }]}>{formatRupeesWhole(card.ceiling)}</Text>
+                <Text style={[theme.textStyles.caption, { color: theme.colors.textMuted }]}>{ceilingNote(card)}</Text>
+              </View>
+            ) : null}
+
+            {hasLimit && measured ? (
               <View style={[styles.stats, { backgroundColor: theme.materials.inset.background, borderRadius: theme.radius.md }]}>
-                <Stat label="Limit" value={formatRupeesWhole(card.profile.creditLimit)} />
-                <Stat label="Safe ceiling" value={formatRupeesWhole(card.ceiling)} />
-                <Stat label="Tracked" value={measured ? formatRupeesWhole(card.spent) : '—'} />
+                <Stat label="Tracked this cycle" value={formatRupeesWhole(card.spent)} />
+                <Stat label={card.headroom >= 0 ? 'Room left' : 'Over by'} value={formatRupeesWhole(Math.abs(card.headroom))} />
               </View>
             ) : null}
 

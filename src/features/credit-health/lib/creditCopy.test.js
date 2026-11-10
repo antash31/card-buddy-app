@@ -1,5 +1,6 @@
 /* global test, expect */
 import {
+  ceilingNote,
   adviceText,
   daysPhrase,
   dueLine,
@@ -46,9 +47,9 @@ test('every status has a pill word', () => {
 
 test('advice says what to do for each state, using only the API’s figures', () => {
   expect(adviceText(card({ status: 'setup_needed', ceiling: null }))).toContain('credit limit');
-  expect(adviceText(card({ status: 'limit_only' }))).toContain('Rs.60,000');
-  expect(adviceText(card())).toBe('Rs.18,000 left before this card passes Rs.60,000.');
-  expect(adviceText(card({ headroom: 0 }))).toContain('right at the Rs.60,000 ceiling');
+  expect(adviceText(card({ status: 'limit_only' }))).toContain('statement date');
+  expect(adviceText(card())).toBe(''); // the figures above already say it
+  expect(adviceText(card({ headroom: 0 }))).toContain('right at the ceiling');
 });
 
 test('an over-the-ceiling card says how far over, how much to pay, and by when', () => {
@@ -112,4 +113,8 @@ test('the API’s field errors land on the form’s fields', () => {
   expect(serverFieldErrors(error)).toEqual({ limit: 'Too low.', dueDay: 'Bad day.' });
   expect(serverFieldErrors(new Error('network'))).toEqual({});
   expect(serverFieldErrors(null)).toEqual({});
+});
+
+test('the note under "Use at most" says where the figure comes from', () => {
+  expect(ceilingNote(card({ profile: { creditLimit: 200000 } }))).toBe('30% of your Rs.2,00,000 limit, on the day the statement is made.');
 });

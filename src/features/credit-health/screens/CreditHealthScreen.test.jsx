@@ -125,6 +125,15 @@ test('shows the wallet headline and each card’s state in words', () => {
   expect(screen.getByText('Set up')).toBeTruthy();
 });
 
+test('gives every card with a limit one clear "use at most" figure, and the whole wallet one too', () => {
+  renderScreen();
+
+  expect(screen.getAllByText('Use at most')).toHaveLength(2); // the two cards that have a limit
+  expect(screen.getByText('Rs.60,000')).toBeTruthy();
+  expect(screen.getByText('Use at most, in all')).toBeTruthy();
+  expect(screen.getByText('Rs.90,000')).toBeTruthy();
+});
+
 test('tells the over-the-ceiling card how much to pay and by when', () => {
   renderScreen();
 
