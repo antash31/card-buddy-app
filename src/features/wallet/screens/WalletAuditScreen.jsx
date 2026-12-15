@@ -3,8 +3,8 @@
 // One screen, two modes. The form collects the inputs the doc asks for in order: the current stack
 // (read from the Card Nest, not retyped), income (from the profile), and monthly spend by category on
 // sliders. The results mode shows the net value of the whole wallet, a verdict per card, and cards
-// worth adding. Finishing the form is what unlocks Wallet Categorisation, so the results end by
-// handing the user straight to it.
+// worth adding. Wallet Categorisation lives inside the results too ("Use this card for"): the card to
+// reach for in each kind of spend, from the same allocation as the audit's numbers.
 //
 // Every figure comes from the API. The screen composes sentences from the API's reason codes and
 // formats rupees; it never computes a reward, a fee or a verdict itself.
@@ -35,8 +35,9 @@ import { stagger } from '@/theme/motion';
 import { ApplySuggestionRow } from '../components/ApplySuggestionRow';
 import { AuditCardRow } from '../components/AuditCardRow';
 import { AuditSummaryCard } from '../components/AuditSummaryCard';
+import { CategoryUsage } from '../components/CategoryUsage';
 import { SpendSliders } from '../components/SpendSliders';
-import { useAnswerFact, useAudit, useSaveAudit } from '../hooks/useWallet';
+import { useAnswerFact, useAudit, useCategorisation, useSaveAudit } from '../hooks/useWallet';
 import { bandHint, incomeHelper, incomeText, parseIncome, PAY_MIX_OPTIONS } from '../lib/auditCopy';
 
 function BackButton() {
@@ -78,6 +79,8 @@ export function WalletAuditScreen() {
   const [income, setIncome] = useState('');
   const [incomeError, setIncomeError] = useState(null);
   const seeded = useRef(false);
+  // Which card for which kind of spend; asked for only once results are on screen.
+  const categorisation = useCategorisation(mode === 'results' && Boolean(audit.data?.report));
 
   // Seed the form from a saved audit exactly once, so a refetch never overwrites what is being edited.
   useEffect(() => {
@@ -173,6 +176,13 @@ export function WalletAuditScreen() {
             </Surface>
           ))}
         </View>
+
+        {categorisation.data ? (
+          <View style={{ gap: theme.spacing.md }}>
+            <SectionLabel label="Use this card for" />
+            <CategoryUsage report={categorisation.data} />
+          </View>
+        ) : null}
 
         <View style={{ gap: theme.spacing.md }}>
           <SectionLabel label="Cards worth adding" count={report.apply.length || undefined} />

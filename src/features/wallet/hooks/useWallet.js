@@ -8,6 +8,7 @@ import * as walletApi from '../api/walletApi';
 export const walletKeys = {
   all: ['wallet'],
   audit: ['wallet', 'audit'],
+  categorisation: ['wallet', 'categorisation'],
 };
 
 // The audit is a function of the user's *current* cards and the catalog, so it is
@@ -23,6 +24,23 @@ export function useAudit() {
   return query;
 }
 
+const NO_REFETCH = () => {};
+
+/**
+ * Which card to use for which kind of spend (shown inside the audit results). Only asked for once an audit
+ * exists: before that the API answers 409, and `refetch` ignores `enabled`, so focus gets a no-op.
+ */
+export function useCategorisation(enabled) {
+  const query = useQuery({
+    queryKey: walletKeys.categorisation,
+    queryFn: walletApi.fetchCategorisation,
+    enabled,
+    ...ALWAYS_FRESH,
+  });
+  useRefetchOnFocus({ refetch: enabled ? query.refetch : NO_REFETCH });
+  return query;
+}
+
 export function useSaveAudit() {
   const queryClient = useQueryClient();
 
@@ -31,6 +49,8 @@ export function useSaveAudit() {
     onSuccess: (data) => {
       // The response is the fresh audit state, so the results can render without a second round trip.
       queryClient.setQueryData(walletKeys.audit, data);
+      // New spend moves cards between categories.
+      queryClient.invalidateQueries({ queryKey: walletKeys.categorisation });
       haptics.success();
     },
     onError: () => haptics.error(),
@@ -44,7 +64,10 @@ export function useAnswerFact() {
   return useMutation({
     mutationFn: walletApi.answerFact,
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: walletKeys.audit });
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: walletKeys.audit }),
+        queryClient.invalidateQueries({ queryKey: walletKeys.categorisation }),
+      ]);
       haptics.success();
     },
     onError: () => haptics.error(),
