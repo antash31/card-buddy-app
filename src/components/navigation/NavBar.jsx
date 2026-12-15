@@ -1,4 +1,4 @@
-// #genai: The navigation bar — four tools on a bar bent into an arch, with the open tool standing out of
+// #genai: The navigation bar — six tools on a bar bent into an arch, with the open tool standing out of
 // a notch in its top edge.
 //
 // Changing tool is one piece of liquid, not a highlight jumping between icons:
@@ -10,7 +10,7 @@
 // and the outline is rebuilt from them on the UI thread every frame (`barPath`). Interrupt it with another
 // tap and each value carries on from where it is.
 //
-// Labels stay visible: this is opened at a counter, and four unlabelled glyphs ask for a legend.
+// Labels stay visible: this is opened at a counter, and six unlabelled glyphs ask for a legend.
 import { usePathname, useRouter } from 'expo-router';
 import { useEffect, useMemo, useRef } from 'react';
 import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
@@ -47,7 +47,7 @@ import {
   barGeometry,
 } from './navItems';
 
-const GUTTER = 12;
+const GUTTER = 6;
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 // The bubble rising out of its notch: quick, with a touch of overshoot.
 const RISE = { dampingRatio: 0.78, duration: 280 };

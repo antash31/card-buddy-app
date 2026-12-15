@@ -53,6 +53,12 @@ export const endpoints = {
     overview: '/best-points',
   },
 
+  // loyalty-tracker feature
+  loyalty: {
+    overview: '/loyalty',
+    membership: (programId) => `/loyalty/memberships/${programId}`,
+  },
+
   cardLab: {
     overview: '/card-lab',
     details: (userCardId) => `/card-lab/cards/${userCardId}/details`,

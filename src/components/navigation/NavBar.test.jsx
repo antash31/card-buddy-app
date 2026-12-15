@@ -1,5 +1,5 @@
 /* global jest, test, expect, beforeEach */
-// #genai: The bar offers the four tools; from Cards a tool is pushed, between tools it replaces.
+// #genai: The bar offers the six tools; from Cards a tool is pushed, between tools it replaces.
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
@@ -42,9 +42,9 @@ beforeEach(() => {
   mockPath = '/';
 });
 
-test('offers the four tools and marks none on Cards', () => {
+test('offers the six tools and marks none on Cards', () => {
   wrap();
-  for (const label of ['Audit', 'Finder', 'Credit', 'Points']) {
+  for (const label of ['Audit', 'Finder', 'Credit', 'Points', 'Send', 'Ranks']) {
     expect(screen.getByLabelText(label).props.accessibilityState).toEqual({ selected: false });
   }
 });
@@ -64,4 +64,13 @@ test('between tools it replaces, and the open tool is selected and inert', () =>
   fireEvent.press(screen.getByLabelText('Points'));
   expect(mockReplace).toHaveBeenCalledWith('/points-bank');
   expect(mockPush).not.toHaveBeenCalled();
+});
+
+test('the two newest tools open where to send points and the ranks', () => {
+  wrap();
+  fireEvent.press(screen.getByLabelText('Send'));
+  expect(mockPush).toHaveBeenCalledWith('/best-points');
+  mockPush.mockReset();
+  fireEvent.press(screen.getByLabelText('Ranks'));
+  expect(mockPush).toHaveBeenCalledWith('/loyalty');
 });

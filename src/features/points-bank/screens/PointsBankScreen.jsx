@@ -111,6 +111,8 @@ export function PointsBankScreen() {
 
       {/* best-use-of-points feature entry */}
       <SecondaryButton label="Where to send your points" onPress={() => router.push('/best-points')} />
+      {/* loyalty-tracker feature entry */}
+      <SecondaryButton label="Your hotel and airline ranks" onPress={() => router.push('/loyalty')} />
 
       <View style={{ gap: theme.spacing.md }}>
         <SectionLabel label="Your cards" count={cards.length} />

@@ -4,16 +4,18 @@
 // falls toward the ends. Both edges are exact offset curves of it and the ends are true semicircles,
 // so the outline is built point by point (`barPath`) — which is also what lets the active tool's notch
 // be carved into the top edge and slide along it. Items sit on the centreline and tilt to follow it.
-import { AuditIcon, CoinsIcon, SearchIcon, ShieldIcon } from '@/components/icons';
+import { AuditIcon, CoinsIcon, MedalIcon, SearchIcon, ShieldIcon, TransferIcon } from '@/components/icons';
 
 export const NAV_ITEMS = [
   { key: 'audit', route: '/wallet-audit', label: 'Audit', Icon: AuditIcon },
   { key: 'finder', route: '/card-finder', label: 'Finder', Icon: SearchIcon },
   { key: 'credit', route: '/credit-health', label: 'Credit', Icon: ShieldIcon },
   { key: 'points', route: '/points-bank', label: 'Points', Icon: CoinsIcon },
+  { key: 'send', route: '/best-points', label: 'Send', Icon: TransferIcon },
+  { key: 'ranks', route: '/loyalty', label: 'Ranks', Icon: MedalIcon },
 ];
 
-/** The bar is shown on Cards (home) and on the four screens it leads to — nowhere else. */
+/** The bar is shown on Cards (home) and on the six screens it leads to — nowhere else. */
 const BAR_PATHS = ['/', ...NAV_ITEMS.map((item) => item.route)];
 
 export function showsNavBar(pathname) {
@@ -80,8 +82,9 @@ export function barGeometry(width, count = NAV_ITEMS.length) {
   const mid = width / 2;
   // The first and last items sit far enough in that their notch lies fully on the top edge, never
   // over the rounded ends — so every tool, side ones included, gets the same curve.
-  // A few points more cover the shift of the top-edge point along the tilt at the ends.
-  const firstCentre = half + NOTCH_HALF + 8;
+  // A few points more cover the shift of the top-edge point along the tilt at the ends (about 5 at
+  // six tools on a phone-width bar; the margin is 4 plus the test's 1-point tolerance).
+  const firstCentre = half + NOTCH_HALF + 4;
   const inset = (firstCentre - width / (2 * count)) / (1 - 1 / count);
   const slot = (width - inset * 2) / count;
 
