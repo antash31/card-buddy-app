@@ -1,16 +1,18 @@
 /* global test, expect */
-// #genai: The bar is shown on Cards and the four tools, and its curve is a parabola: highest in the
+// #genai: The bar is shown on Cards and the six tools, and its curve is a parabola: highest in the
 // middle, level at the ends of the centreline, tilting symmetrically.
 import { BAR_RISE, BAR_THICKNESS, NAV_ITEMS, NOTCH_DEPTH, NOTCH_HALF, activeNavIndex, barGeometry, notchDent, showsNavBar } from './navItems';
 
-test('shows on Cards and the four tools only', () => {
-  for (const path of ['/', '/wallet-audit', '/card-finder', '/credit-health', '/points-bank']) expect(showsNavBar(path)).toBe(true);
-  for (const path of ['/profile', '/add-card', '/card-lab-card', '/tracking']) expect(showsNavBar(path)).toBe(false);
+test('shows on Cards and the six tools only', () => {
+  for (const path of ['/', '/wallet-audit', '/card-finder', '/credit-health', '/points-bank', '/best-points', '/loyalty']) expect(showsNavBar(path)).toBe(true);
+  for (const path of ['/profile', '/add-card', '/card-lab-card', '/tracking', '/loyalty-edit']) expect(showsNavBar(path)).toBe(false);
 });
 
 test('the active item is the open tool, and none on Cards', () => {
   expect(activeNavIndex('/')).toBe(-1);
   expect(activeNavIndex('/credit-health')).toBe(2);
+  expect(activeNavIndex('/best-points')).toBe(4);
+  expect(activeNavIndex('/loyalty')).toBe(5);
 });
 
 test('the middle is higher than the sides by the rise, and the tilt mirrors', () => {
@@ -26,7 +28,7 @@ test('the middle is higher than the sides by the rise, and the tilt mirrors', ()
   expect(right.angle).toBeCloseTo(-left.angle, 5);
   expect(centre.angle).toBeCloseTo(0, 5);
   expect(right.x - left.x).toBeCloseTo(slot * 3, 5);
-  expect(NAV_ITEMS).toHaveLength(4);
+  expect(NAV_ITEMS).toHaveLength(6);
 });
 
 test('the top edge point is the centreline point pushed out along the normal', () => {

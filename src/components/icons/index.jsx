@@ -260,3 +260,29 @@ export function ReceiptIcon(props) {
     </Glyph>
   );
 }
+
+/** Where to send points — two arrows passing each other (a transfer). */
+export function TransferIcon(props) {
+  // #genai
+  return (
+    <Glyph {...props}>
+      <Line x1="4" y1="8" x2="19" y2="8" />
+      <Polyline points="15.5 4.5 19 8 15.5 11.5" />
+      <Line x1="20" y1="16" x2="5" y2="16" />
+      <Polyline points="8.5 12.5 5 16 8.5 19.5" />
+    </Glyph>
+  );
+}
+
+/** Hotel and airline ranks — a medal on its ribbon. */
+export function MedalIcon(props) {
+  // #genai
+  return (
+    <Glyph {...props}>
+      <Circle cx="12" cy="14.5" r="5" />
+      <Path d="M8.6 10.9 6.5 3.5h4l1.5 4" />
+      <Path d="M15.4 10.9l2.1-7.4h-4L12 7.5" />
+      <Polyline points="12 12.3 12.9 14.1 14.8 14.3 13.4 15.6 13.8 17.5 12 16.5 10.2 17.5 10.6 15.6 9.2 14.3 11.1 14.1 12 12.3" />
+    </Glyph>
+  );
+}
