@@ -296,16 +296,19 @@ a feature.
 | `Skeleton`, `ScreenSkeleton`, `WalletSkeleton` | Placeholders in the shape of what is loading (a breathing ink wash, all blocks in step). Used instead of a spinner for every screen-level load; reduced motion holds them still |
 
 ### Navigation — `navigation/NavBar`
-A bar bent into an arch (highest in the middle, rounded ends). The four tools — Audit, Finder, Credit,
-Points — sit on its centreline and tilt to follow it. The open tool is a blue **bubble** standing half out
+A bar bent into an arch (highest in the middle, rounded ends). The six tools — Audit, Finder, Credit,
+Points, Send, Ranks — sit on its centreline and tilt to follow it. The open tool is a blue **bubble** standing half out
 of a **notch** in the top edge. Changing tool is one piece of liquid: the bubble drains and the notch
 deepens, the notch stretches wide and shallow and runs along the arch, then narrows at the new tool and the
 bubble rises out of it. Four shared values (notch position, depth, width, bubble) drive it and the outline
 is rebuilt each frame on the UI thread (`barPath`). The bar and bubble are flat: one fill and a hairline, a soft cast
 shadow. The notch is a half-circle with filleted shoulders; the side items sit far enough in that their
 notch curves the same as the middle ones. Labels are always
-visible. The bar shows on Cards and the four tools only; `NavReserveContext` tells `AppScreen` how much
+visible. The bar shows on Cards and the six tools only (`NAV_ITEMS` in `navItems.js` is the list); `NavReserveContext` tells `AppScreen` how much
 bottom room to leave. From Cards a tool is pushed, between tools it replaces, so back always means Cards.
+Spacing: the bar sits 6pt from the screen edges and the end items are fixed by the notch geometry, so six
+items leave about 42pt each on a 390pt phone (about 39pt at 375, 36pt at 360). Keep labels to one short word; a seventh tool
+needs a redesign (icon-only inactive tools, or a scrolling bar), not a tweak.
 
 ### Account curtain — `profile/ProfileCurtain`
 The account is not a screen you navigate to. A blue bead hangs from the top of Cards on a thin cord, as if

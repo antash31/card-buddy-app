@@ -53,6 +53,12 @@ export const endpoints = {
     overview: '/best-points',
   },
 
+  // consultation feature
+  consultations: {
+    root: '/consultations',
+    cancel: (consultationId) => `/consultations/${consultationId}/cancel`,
+  },
+
   // loyalty-tracker feature
   loyalty: {
     overview: '/loyalty',

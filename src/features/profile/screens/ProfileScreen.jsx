@@ -150,6 +150,11 @@ export function ProfileScreen({ onClose }) {
     router.push('/tracking');
   };
 
+  const goExpert = () => {
+    onClose?.();
+    router.push('/consultation');
+  };
+
   const controls = (
     <View style={styles.controls}>
       <PressableScale
@@ -232,6 +237,18 @@ export function ProfileScreen({ onClose }) {
           style={[styles.cta, { backgroundColor: ink.cta }]}
         >
           <Text style={[theme.textStyles.bodyStrong, { color: ink.onCta }]}>Tracking</Text>
+        </PressableScale>
+        <PressableScale
+          accessibilityRole="button"
+          accessibilityLabel="Talk to an expert"
+          haptic="selection"
+          onPress={goExpert}
+          scaleTo={0.98}
+          dimTo={0.92}
+          hitSlop={0}
+          style={[styles.secondary, { backgroundColor: ink.round, borderColor: ink.roundBorder }]}
+        >
+          <Text style={[theme.textStyles.bodyStrong, { color: ink.onRound }]}>Talk to an expert</Text>
         </PressableScale>
         <PressableScale
           accessibilityRole="button"
